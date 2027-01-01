@@ -1,13 +1,16 @@
-# Open Source Contributions — go-fast-cdn
+# Open Source Contributions
 
 **Student:** Anthony Zhou  
-**Repository:** https://github.com/kevinanielsen/go-fast-cdn  
-**Fork:** https://github.com/developer-az/go-fast-cdn
+**Repository (Contributions 1–2):** https://github.com/kevinanielsen/go-fast-cdn  
+**Fork (Contributions 1–2):** https://github.com/developer-az/go-fast-cdn  
+**Repository (Contribution 3):** https://github.com/testing-library/jest-dom  
+**Fork (Contribution 3):** https://github.com/developer-az/jest-dom
 
 | # | Issue | Status |
 |---|-------|--------|
 | 1 | [#232 — Update goreleaser config and release workflow](https://github.com/kevinanielsen/go-fast-cdn/issues/232) | **Complete** |
 | 2 | [#232 follow-up — Replace deprecated `archives.builds` with `ids`](https://github.com/kevinanielsen/go-fast-cdn/issues/232) | **Submitted — Awaiting Review** ([#248](https://github.com/kevinanielsen/go-fast-cdn/pull/248)) |
+| 3 | [#441 — Support `range` widgets in `toHaveDisplayValue`](https://github.com/testing-library/jest-dom/issues/441) | **Submitted — Awaiting Review** ([#767](https://github.com/testing-library/jest-dom/pull/767)) |
 
 ---
 
@@ -311,3 +314,197 @@ Reference: [GoReleaser deprecations — archives.builds](https://goreleaser.com/
 
 - [GoReleaser deprecations — archives.builds](https://goreleaser.com/deprecations/#archivesbuilds)
 - [kevinanielsen/go-fast-cdn issue #232](https://github.com/kevinanielsen/go-fast-cdn/issues/232)
+
+---
+---
+
+# Contribution 3: Support `range` widgets in `toHaveDisplayValue`
+
+**Contribution Number:** 3  
+**Issue:** https://github.com/testing-library/jest-dom/issues/441  
+**Status:** Submitted — Awaiting Review  
+**Pull Request:** https://github.com/testing-library/jest-dom/pull/767  
+**Tracking issues:** [Research #4](https://github.com/developer-az/su26-ai301-contribution/issues/4) · [Work #5](https://github.com/developer-az/su26-ai301-contribution/issues/5) · [Testing #6](https://github.com/developer-az/su26-ai301-contribution/issues/6) · [Review #7](https://github.com/developer-az/su26-ai301-contribution/issues/7)
+
+---
+
+## Why I Chose This Issue
+
+I wanted to contribute to a widely used testing library where the change would be small, focused, and easy to validate with a real test suite. `testing-library/jest-dom` is used across many JavaScript projects, and this issue was labeled `good first issue` with no assignee or open pull request.
+
+The bug also had a clear accessibility angle: range inputs can expose `aria-valuetext` / `aria-valuenow` to describe the value users actually see, but `.toHaveDisplayValue()` was ignoring those attributes and only comparing the raw `value`.
+
+---
+
+## Understanding the Issue
+
+### Problem Description
+
+For `<input type="range">` elements, `.toHaveDisplayValue()` always read `htmlElement.value`. When the element provides `aria-valuetext` (for example `"50%"`) or `aria-valuenow`, the matcher still compared against the raw numeric value (`"50"`), so tests could not assert the user-visible value.
+
+### Expected Behavior
+
+For `<input type="range">`, `.toHaveDisplayValue()` should use:
+1. `aria-valuetext` when present
+2. otherwise `aria-valuenow` when present
+3. otherwise the input's `value`
+
+Per the maintainer discussion on the issue, the change stays scoped to `<input type="range">`; non-form ARIA widgets such as `role="slider"` and `role="progressbar"` are not extended.
+
+### Current Behavior
+
+`<input type="range" value="50" aria-valuetext="50%">` matched `'50'` and failed for `'50%'`:
+
+```text
+Expected element to have display value:
+  50%
+Received:
+  ["50"]
+```
+
+### Affected Components
+
+- `src/to-have-display-value.js` — range input value resolution
+- `src/__tests__/to-have-display-value.js` — regression tests
+- `README.md` — matcher documentation
+
+---
+
+## Reproduction Process
+
+### Environment Setup
+
+1. Forked https://github.com/testing-library/jest-dom to https://github.com/developer-az/jest-dom
+2. Cloned the repository locally and installed dependencies with `npm install`
+3. Confirmed Node.js >= 22 and npm are available
+
+### Steps to Reproduce
+
+1. Render `<input type="range" min="0" max="100" value="50" aria-valuetext="50%" />`
+2. Call `expect(element).toHaveDisplayValue('50%')`
+3. Observe the matcher receives `["50"]` instead of `"50%"`
+
+### Reproduction Evidence
+
+A temporary Jest test reproduced the failure before the fix:
+
+```text
+Expected element to have display value:
+  50%
+Received:
+  ["50"]
+```
+
+---
+
+## Solution Approach
+
+### Analysis
+
+`getValues()` in `src/to-have-display-value.js` returned `[htmlElement.value]` for every input type except `select`. Range inputs have accessible value text attributes that represent the displayed value, so they need a small range-specific resolution path.
+
+### Proposed Solution
+
+- Add a range-input branch in `getValues()`
+- Resolve the value via `aria-valuetext` → `aria-valuenow` → `value`
+- Add focused tests covering plain values, ARIA attributes, precedence, updates, and fallback
+- Document the behavior in `README.md`
+
+### Implementation Plan
+
+1. Update `src/to-have-display-value.js`
+2. Add regression tests in `src/__tests__/to-have-display-value.js`
+3. Update `README.md`
+4. Run the full validation script
+5. Open a PR linking issue #441
+
+### Code Changes
+
+- **Files modified:** `src/to-have-display-value.js`, `src/__tests__/to-have-display-value.js`, `README.md`
+- **Diff:** 58 insertions, 5 deletions
+- **Branch:** https://github.com/developer-az/jest-dom/tree/feat/display-value-range-aria-valuetext
+- **Commit:** `bc0046d` — feat: support range input aria-valuetext in toHaveDisplayValue
+
+---
+
+## Testing Strategy
+
+### Unit Tests
+
+- [x] Targeted tests: `npx jest src/__tests__/to-have-display-value.js --runInBand --coverage=false` — passed (2 projects, 18 tests)
+- [x] New tests cover plain range value, `aria-valuetext`, `aria-valuenow` fallback, precedence, attribute updates, numeric comparison, and existing checkbox/radio rejection
+- [x] Full suite: `CI=true FORCE_COLOR=true npm run validate` — passed (64 suites, 634 tests, 118 snapshots, 100% coverage)
+- [x] Type tests: `npm run test:types` — passed
+
+### Lint and Build
+
+- [x] `npm run lint -- --no-cache` — passed
+- [x] `npm run build` — passed (run as part of `validate`)
+
+### Manual Testing
+
+Verified baseline failure before the fix, then confirmed `aria-valuetext` and `aria-valuenow` behavior through the Jest tests above.
+
+---
+
+## Implementation Notes
+
+### Progress Summary
+
+Investigated the issue, confirmed maintainer scope in the discussion, reproduced the failure locally, implemented range input value resolution, added tests and documentation, and ran the repository's full validation pipeline.
+
+### Spawned Tracking Issues
+
+Created four issues in the contribution tracker for this contribution:
+
+- Research: https://github.com/developer-az/su26-ai301-contribution/issues/4
+- Work: https://github.com/developer-az/su26-ai301-contribution/issues/5
+- Testing: https://github.com/developer-az/su26-ai301-contribution/issues/6
+- Review: https://github.com/developer-az/su26-ai301-contribution/issues/7
+
+All four were completed and closed with the implementation, test, and PR links.
+
+---
+
+## Pull Request
+
+**PR Link:** https://github.com/testing-library/jest-dom/pull/767
+
+**Status:** Open — awaiting maintainer review
+
+**Checklist:**
+
+- [x] Documentation updated
+- [x] Tests added
+- [x] Matcher signature/type definitions unchanged
+- [x] Full validation passes
+
+---
+
+## Learnings & Reflections
+
+### Technical Skills Gained
+
+- Learned how jest-dom resolves displayed values and how form inputs expose accessible value attributes
+- Practiced keeping a contribution tightly scoped to the maintainer's requested behavior
+- Ran the project's full CI validation flow locally (`validate`, coverage thresholds, type tests, lint)
+
+### Challenges Overcome
+
+- Distinguished the issue's original broad `range` wording from the maintainer's clarification limiting scope to `<input type="range">`
+- Confirmed `aria-valuetext` / `aria-valuenow` precedence with tests rather than assuming jsdom attribute behavior
+- Discovered that full Jest snapshots depend on `FORCE_COLOR=true` when run locally
+
+### What I'd Do Differently Next Time
+
+- Reproduce the issue before commenting on it so the claim comment includes concrete evidence
+- Check the repository's exact validation command (`npm run validate`) and its environment variables earlier
+
+---
+
+## Resources Used
+
+- [testing-library/jest-dom issue #441](https://github.com/testing-library/jest-dom/issues/441)
+- [testing-library/jest-dom pull request #767](https://github.com/testing-library/jest-dom/pull/767)
+- [WAI-ARIA `aria-valuetext`](https://www.w3.org/TR/wai-aria-1.1/#aria-valuetext)
+- [WAI-ARIA `aria-valuenow`](https://www.w3.org/TR/wai-aria-1.1/#aria-valuenow)
