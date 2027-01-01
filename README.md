@@ -4,13 +4,22 @@
 **Repository (Contributions 1–2):** https://github.com/kevinanielsen/go-fast-cdn  
 **Fork (Contributions 1–2):** https://github.com/developer-az/go-fast-cdn  
 **Repository (Contribution 3):** https://github.com/testing-library/jest-dom  
-**Fork (Contribution 3):** https://github.com/developer-az/jest-dom
+**Fork (Contribution 3):** https://github.com/developer-az/jest-dom  
+**Repository (Contribution 4):** https://github.com/moby/moby  
+**Fork (Contribution 4):** https://github.com/developer-az/moby  
+**Repository (Contribution 5):** https://github.com/gitui-org/gitui  
+**Fork (Contribution 5):** https://github.com/developer-az/gitui  
+**Repository (Contribution 6):** https://github.com/highcharts/highcharts  
+**Fork (Contribution 6):** https://github.com/developer-az/highcharts
 
 | # | Issue | Status |
 |---|-------|--------|
 | 1 | [#232 — Update goreleaser config and release workflow](https://github.com/kevinanielsen/go-fast-cdn/issues/232) | **Complete** |
 | 2 | [#232 follow-up — Replace deprecated `archives.builds` with `ids`](https://github.com/kevinanielsen/go-fast-cdn/issues/232) | **Submitted — Awaiting Review** ([#248](https://github.com/kevinanielsen/go-fast-cdn/pull/248)) |
 | 3 | [#441 — Support `range` widgets in `toHaveDisplayValue`](https://github.com/testing-library/jest-dom/issues/441) | **Submitted — Awaiting Review** ([#767](https://github.com/testing-library/jest-dom/pull/767)) |
+| 4 | [#48408 — Correct API status for images get APIs](https://github.com/moby/moby/issues/48408) | **Submitted — Awaiting Review** ([#54562](https://github.com/moby/moby/pull/54562)) |
+| 5 | [#2556 — Support opening inside of Helix](https://github.com/gitui-org/gitui/issues/2556) | **Submitted — Awaiting Review** ([#3091](https://github.com/gitui-org/gitui/pull/3091)) |
+| 6 | [#23120 — Out of order `tickPositions` on linked y-axes](https://github.com/highcharts/highcharts/issues/23120) | **Submitted — Awaiting Review** ([#25857](https://github.com/highcharts/highcharts/pull/25857)) |
 
 ---
 
@@ -508,3 +517,338 @@ All four were completed and closed with the implementation, test, and PR links.
 - [testing-library/jest-dom pull request #767](https://github.com/testing-library/jest-dom/pull/767)
 - [WAI-ARIA `aria-valuetext`](https://www.w3.org/TR/wai-aria-1.1/#aria-valuetext)
 - [WAI-ARIA `aria-valuenow`](https://www.w3.org/TR/wai-aria-1.1/#aria-valuenow)
+
+---
+---
+
+# Contribution 4: Correct API status for images get APIs
+
+**Contribution Number:** 4  
+**Issue:** https://github.com/moby/moby/issues/48408  
+**Status:** Submitted — Awaiting Review  
+**Pull Request:** https://github.com/moby/moby/pull/54562  
+**Tracking issues:** [Research #9](https://github.com/developer-az/su26-ai301-contribution/issues/9) · [Work #10](https://github.com/developer-az/su26-ai301-contribution/issues/10) · [Testing #11](https://github.com/developer-az/su26-ai301-contribution/issues/11) · [Review #12](https://github.com/developer-az/su26-ai301-contribution/issues/12)
+
+---
+
+## Why I Chose This Issue
+
+Moby is a widely used container engine, and this was a concrete API correctness bug: invalid image references returned HTTP 500 instead of HTTP 400. The repository has a clear AI-assistance policy that allows disclosed AI help, and the issue was open, unassigned, and had no active pull request.
+
+Working on it also gave me experience with Moby's layered daemon code, error classification with `errdefs`, and focused Go package/integration tests.
+
+---
+
+## Understanding the Issue
+
+### Problem Description
+
+`GET /images/get?names=A` and `GET /images/A/get` with invalid image references returned HTTP 500 with an invalid-reference error instead of HTTP 400. Valid references to missing images should continue returning HTTP 404.
+
+### Expected Behavior
+
+- Invalid image reference format → HTTP 400 (`errdefs.InvalidParameter`)
+- Valid but missing image → HTTP 404 (`errdefs.NotFound`)
+
+### Current Behavior
+
+On current `master`, the primary issue repro was already handled in `resolveImage`/`parseNames`, but remaining untyped reference-parse error paths in the containerd exporter and graphdriver `tarexport` still returned generic errors. Exporting a full 64-character hex image ID could also fail `ParseNormalizedNamed` after resolving as a digest, so that path needed care.
+
+### Affected Components
+
+- `daemon/containerd/image_exporter.go`
+- `daemon/internal/image/tarexport/save.go`
+- Unit/integration regression tests for image save/export
+
+---
+
+## Reproduction Process
+
+### Steps to Reproduce
+
+1. Call `GET /images/get?names=A` or `GET /images/A/get` against a Moby daemon.
+2. Observe HTTP 500 for invalid reference format instead of 400.
+3. Call with a valid missing image and confirm 404 must be preserved.
+
+### Reproduction Evidence
+
+Issue report: https://github.com/moby/moby/issues/48408
+
+Local validation focused on the affected Go package tests and Linux compile checks because a full Docker daemon was not available locally.
+
+---
+
+## Solution Approach
+
+### Proposed Solution
+
+- Wrap remaining `ParseNormalizedNamed` failures with `errdefs.InvalidParameter` in `daemon/containerd/image_exporter.go`, unless the reference was resolved as a specific digest (covers full 64-character hex IDs).
+- Wrap the remaining invalid-reference fallback in `daemon/internal/image/tarexport/save.go` with `errdefs.InvalidParameter`.
+- Add unit tests for invalid references, missing images, full-ID export, and an API integration regression test for 400/404.
+
+### Code Changes
+
+- **Files modified:** `daemon/containerd/image_exporter.go`, `daemon/containerd/image_save_test.go`, `daemon/internal/image/tarexport/save.go`, `daemon/internal/image/tarexport/save_test.go`, `integration/image/save_test.go`
+- **Branch:** `fix/image-get-invalid-ref-400`
+- **Commit:** `eaa07a7bc4a50ef55d843e40d2ef9b3dadecdc0d`
+
+---
+
+## Testing Strategy
+
+- [x] `go test ./daemon/internal/image/... -count=1` — passed
+- [x] `go test ./daemon/containerd -run 'TestImageSave|TestImageMultiplatformSave' -count=1` — passed
+- [x] `GOOS=linux CGO_ENABLED=0 go test -c ./daemon/containerd` — passed
+- [x] `GOOS=linux CGO_ENABLED=0 go test -c ./integration/image` — passed
+- [x] `GOOS=linux CGO_ENABLED=0 go vet ./daemon/containerd ./daemon/internal/image/tarexport ./integration/image` — passed
+- [ ] Full Linux integration run with a live daemon — pending upstream CI
+
+---
+
+## Implementation Notes
+
+AI usage is disclosed in the PR description per Moby's policy, with `Created with: OpenCode` at the end. The diff is minimal and includes a changelog release note.
+
+### Outcome
+
+Opened PR #54562. Initial repository checks (`labeler`, `ai-assisted`, `DCO`) passed; maintainer review and Linux CI remain.
+
+---
+
+## Learnings & Reflections
+
+- Learned how `errdefs.InvalidParameter` maps daemon error types to HTTP status codes.
+- Practiced preserving behavior for valid-but-missing images and full-hex image IDs while tightening error classification.
+- Learned to verify whether a reported bug's primary repro is already fixed on `master` and focus the patch on remaining gaps.
+
+---
+
+## Resources Used
+
+- [moby/moby issue #48408](https://github.com/moby/moby/issues/48408)
+- [moby/moby pull request #54562](https://github.com/moby/moby/pull/54562)
+- [Moby AI contribution policy](https://github.com/moby/moby/blob/master/CONTRIBUTING.md)
+
+---
+---
+
+# Contribution 5: Support opening gitui inside Helix
+
+**Contribution Number:** 5  
+**Issue:** https://github.com/gitui-org/gitui/issues/2556  
+**Status:** Submitted — Awaiting Review  
+**Pull Request:** https://github.com/gitui-org/gitui/pull/3091  
+**Tracking issues:** [Research #9](https://github.com/developer-az/su26-ai301-contribution/issues/9) · [Work #10](https://github.com/developer-az/su26-ai301-contribution/issues/10) · [Testing #11](https://github.com/developer-az/su26-ai301-contribution/issues/11) · [Review #12](https://github.com/developer-az/su26-ai301-contribution/issues/12)
+
+---
+
+## Why I Chose This Issue
+
+This was an interesting Rust terminal-I/O problem in a popular TUI Git client, with a maintainer explicitly saying they were open to a PR. The repository has no AI-contribution restriction, the issue was unassigned with no open PR, and solving it required careful cross-platform handling.
+
+---
+
+## Understanding the Issue
+
+### Problem Description
+
+Helix's `:insert-output` captures a command's stdout and connects stdin to `/dev/null`. Because gitui tries to render on stdout, it cannot take over the terminal and appears frozen. The requested behavior is to render on `/dev/tty` when stdout is not a terminal.
+
+### Expected Behavior
+
+- On Unix, detect non-TTY stdout and use `/dev/tty` for TUI output/input.
+- Support `--tty` to force `/dev/tty`; return a clear error if `/dev/tty` cannot be opened.
+- Preserve normal terminal behavior and Windows behavior.
+
+### Affected Components
+
+- Terminal output/input selection and ratatui backend
+- CLI arguments/help and external editor screen switching
+- Dependency features for device TTY input
+
+---
+
+## Reproduction Process
+
+Manual PTY checks simulated Helix-like conditions:
+
+1. Run gitui with stdin `/dev/null`, captured stdout, and a controlling tty.
+2. Before the fix, gitui could not render on `/dev/tty`.
+3. After the fix, the TUI rendered on `/dev/tty`, `q` exited cleanly with empty captured stdout.
+4. Without a controlling tty, gitui returned `failed to open /dev/tty: ...` with exit code 1.
+5. Normal terminal mode still rendered and exited normally.
+
+---
+
+## Solution Approach
+
+### Proposed Solution
+
+- Add `src/terminal_io.rs` with a shared terminal writer (`TerminalWriter`/`SharedTerminalWriter`) and unit tests for target selection, clear open errors, and `/dev/tty` writing.
+- On Unix, open `/dev/tty` when stdout is not a terminal or `--tty` is passed; keep Windows behavior unchanged and return an unsupported error for `--tty` on non-Unix.
+- Enable crossterm's `use-dev-tty` feature so input events come from `/dev/tty` when stdin is unavailable.
+- Route ratatui output, setup/shutdown escape sequences, and external editor screen switching/child stdio through the selected terminal.
+- Log screen reset errors instead of panicking; document `--tty` in help and add a changelog entry.
+
+### Code Changes
+
+- **Files modified:** `src/terminal_io.rs` (new), `src/args.rs`, `src/main.rs`, `src/popups/externaleditor.rs`, `src/gitui.rs`, `Cargo.toml`, `Cargo.lock`, `CHANGELOG.md`
+- **Branch:** `feat/helix-tty-support`
+- **Commit:** `e03a3fc` — `feat: support rendering on /dev/tty for Helix embedding`
+
+---
+
+## Testing Strategy
+
+- [x] `cargo test -p gitui` — 82 passed
+- [x] `cargo test -p gitui terminal_io` — 3 passed
+- [x] `cargo test -p gitui verify_app` — 1 passed
+- [x] Manual PTY checks for Helix-like stdin/stdout, no controlling tty error, and normal tty mode
+- [x] `cargo fmt --check` on modified files
+- [ ] Windows cross-compile — not run locally (missing Windows C headers)
+- [ ] External editor child TTY redirection end-to-end — not exercised
+
+Local workspace tests also showed unrelated environment failures requiring `gpg`/`gpgsm`/`python`; modified files were clean under capped clippy lints, while full clippy hit pre-existing lints in untouched files.
+
+---
+
+## Implementation Notes
+
+The PR is open as https://github.com/gitui-org/gitui/pull/3091. CI shows `action_required` for first-time contributor workflow approval. One noted potential follow-up is that OSC52 clipboard fallback still writes to stdout in `/dev/tty` mode.
+
+---
+
+## Learnings & Reflections
+
+- Learned how crossterm/ratatui and external child processes interact with `/dev/tty` when stdout/stdin are redirected.
+- Practiced designing a testable terminal abstraction while keeping normal and Windows paths untouched.
+- Learned to distinguish local environment failures from regressions in the modified code.
+
+---
+
+## Resources Used
+
+- [gitui-org/gitui issue #2556](https://github.com/gitui-org/gitui/issues/2556)
+- [gitui-org/gitui pull request #3091](https://github.com/gitui-org/gitui/pull/3091)
+- [gitui-org/gitui pull request #2925 (prior closed attempt)](https://github.com/gitui-org/gitui/pull/2925)
+
+---
+---
+
+# Contribution 6: Sort unsorted `tickPositions` in Highcharts
+
+**Contribution Number:** 6  
+**Issue:** https://github.com/highcharts/highcharts/issues/23120  
+**Status:** Submitted — Awaiting Review  
+**Pull Request:** https://github.com/highcharts/highcharts/pull/25857  
+**Tracking issues:** [Research #9](https://github.com/developer-az/su26-ai301-contribution/issues/9) · [Work #10](https://github.com/developer-az/su26-ai301-contribution/issues/10) · [Testing #11](https://github.com/developer-az/su26-ai301-contribution/issues/11) · [Review #12](https://github.com/developer-az/su26-ai301-contribution/issues/12)
+
+---
+
+## Why I Chose This Issue
+
+Highcharts is a well-known charting library, and this was a clear regression with explicit maintainer guidance: `tickPositions` should work in any order by sorting internally. The issue was unassigned with no open PR, and Highcharts explicitly allows AI-assisted contributions with a required disclosure line.
+
+---
+
+## Understanding the Issue
+
+### Problem Description
+
+Starting in Highcharts Core 12.2.0, linked non-categorical y-axes trim ticks using the first and last entries of `tickPositions`, assuming the option is sorted. Passing an out-of-order array hides tick labels outside the assumed range; if the largest value is first, no labels render.
+
+### Expected Behavior
+
+`tickPositions` may be supplied in any numeric order; labels render sorted numerically. The supplied input option array should not be mutated.
+
+### Affected Components
+
+- `ts/Core/Axis/Axis.ts` (`setTickPositions`)
+- New Playwright regression spec in `tests/highcharts/axis/`
+
+---
+
+## Reproduction Process
+
+### Steps to Reproduce
+
+1. Configure a linked non-categorical y-axis with `tickPositions: [0, 50, 100, 25, 75]`.
+2. Observe only labels in the `0..75` range render; with `[100, 0, 25, 75, 50]`, no labels render.
+
+### Reproduction Evidence
+
+The new Playwright regression test failed on base commit `ccee2b28` with unsorted tick positions (`[0, 50, 100, 25, 75]` instead of sorted) and missing labels.
+
+---
+
+## Solution Approach
+
+### Proposed Solution
+
+In `Axis.setTickPositions`, copy the option with `.slice()` and sort numerically ascending before tick trimming/rendering:
+
+```ts
+tickPositions = tickPositionsOption.slice().sort((a, b): number => a - b);
+```
+
+Sorting happens on the existing copy, so the user's option array is not modified and no docs change is needed.
+
+### Code Changes
+
+- **Files modified:** `ts/Core/Axis/Axis.ts`, `tests/highcharts/axis/axis-tick-positions.spec.ts`
+- **Branch:** `fix/sort-tick-positions`
+- **Commit:** `e66fd36c2bcdb1d67f2ebbbc14a296969744c7b2` — `Fixed #23120, sort tickPositions option internally`
+
+---
+
+## Testing Strategy
+
+- [x] `npx playwright test tests/highcharts/axis --project=highcharts --workers=1` — 2 passed
+- [x] `QUNIT_TEST_PATH='unit-tests/axis/*' npx playwright test --project=qunit` — 42 passed
+- [x] Pre-commit hook: `npx gulp test --modified`, `npm run test-node` — 490 tests passed
+- [x] `npx tsc -p ts --noEmit` and `npx tsc -p ts/masters-es5 --noEmit` — passed
+- [x] ESLint on both changed TS files — passed
+- [x] Bundle size checked: `highcharts.src.js` +4 B gzip (+95 B raw)
+- [ ] Firefox/WebKit test runs — not run locally
+
+---
+
+## Implementation Notes
+
+The PR includes Highcharts' required disclosure directly below the first paragraph: `AI assistance: substantial (OpenCode / DeepSeek V4.1 Flash)`, plus an `Assisted-by` commit trailer. The test covers sorted input, unsorted input, largest-value-first, rendered labels, and non-mutation of the input array.
+
+---
+
+## Pull Request
+
+**PR Link:** https://github.com/highcharts/highcharts/pull/25857  
+**Status:** Open — awaiting maintainer review / workflow approval
+
+---
+
+## Learnings & Reflections
+
+- Practiced tracing a regression in axis tick trimming/rendering and fixing it at the option boundary.
+- Learned to verify non-mutation/backwards-compatible behavior with regression tests.
+- Gained experience with Highcharts' Playwright/QUnit test setup and bundle-size checks.
+
+## Resources Used
+
+- [highcharts/highcharts issue #23120](https://github.com/highcharts/highcharts/issues/23120)
+- [highcharts/highcharts pull request #25857](https://github.com/highcharts/highcharts/pull/25857)
+
+---
+---
+
+# Round 2 Research Notes
+
+Parallel research subagents scanned popular JS/TS, Python, Rust, and Go/Java repositories, checking assignees, linked/open PRs, comment and issue-body claims, maintainer guidance, local testability, and AI-contribution policies.
+
+Excluded during research:
+
+- **AI-policy restrictions:** Alacritty (LLM ban), Meilisearch (generative AI ban), clap (approval/restrictions and completion-script AI ban), Starship (AI ban on `good first issue`), Bevy/Pixi (human-written prose/vouch requirements), Nuxt (agents must not open PRs/write PR text), PyMC/Sphinx/Python repos with collaborator-only PRs or human-prose requirements.
+- **Self-claimed in issue body:** Tiptap #9173 and #9174.
+- **Already fixed/no longer reproduces:** Dash #3624, Dagster #6238, JupyterLab #14347, aiohttp #11235, Dask distributed #8303.
+- **Contested/stale design:** Yarn #7146, Vitest #9074, Vuetify #21430, NLTK #1962, freezegun #243.
+
+Selected and implemented: Moby #48408, gitui #2556, and Highcharts #23120.
