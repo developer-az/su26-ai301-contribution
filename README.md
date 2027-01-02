@@ -1,5 +1,9 @@
 # Open Source Contributions
 
+**[Explore the contribution arenas](index.html)** · Download and open `index.html` in a browser to explore the map, test results, and pull request statuses.
+
+[![Preview of the eight contribution arenas with the Azure SDK selected](arenas.webp)](index.html)
+
 **Student:** Anthony Zhou  
 **Repository (Contributions 1–2):** https://github.com/kevinanielsen/go-fast-cdn  
 **Fork (Contributions 1–2):** https://github.com/developer-az/go-fast-cdn  
