@@ -1,0 +1,814 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Anthony Zhou · Open Source Engineering · The Arenas</title>
+<meta name="description" content="Explore Anthony Zhou’s open source contributions through interactive demonstrations, source diffs and regression tests.">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--gold:#e5bd78;--line:#bfa27342;--muted:#a4b3b5}
+body{margin:0;background:radial-gradient(ellipse at 30% 48%,#163237,transparent 57%),#080f13;color:#f7eedc;font:16px/1.55 system-ui,sans-serif}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.24;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg' width='180'%3E%3Cfilter id='f'%3E%3CfeTurbulence baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23fff' filter='url(%23f)' opacity='.28' d='M0 0h180v180H0z'/%3E%3C/svg%3E")}
+body,header,footer,.row,nav,.identity,.stats{display:flex;align-items:center}
+body{min-height:100svh;flex-direction:column}
+header,footer,main{width:min(92%,1500px)}
+header,footer,.row{justify-content:space-between}
+header{padding:21px 0;border-bottom:1px solid var(--line)}
+.identity{gap:14px}
+.caps,h3,footer{font:600 11px/1.5 system-ui;letter-spacing:.17em;text-transform:uppercase;color:var(--gold)}
+h1,h2,.name{font-family:Georgia,serif;font-weight:400;margin:0}
+h1{font-size:clamp(22px,2.2vw,34px);letter-spacing:.13em;line-height:1.25}
+.name{font-size:21px}
+a,button{color:inherit;cursor:pointer;text-decoration:none}
+a:hover{text-decoration:underline}
+button{background:none;border:none;font:inherit}
+button:focus-visible,a:focus-visible{outline:3px solid white;outline-offset:4px}
+main{display:grid;grid-template-columns:52% 44%;gap:4%;align-items:center;padding:26px 0}
+#map{position:relative;width:min(100%,max(620px,80vh));margin:auto;aspect-ratio:1}
+canvas,#sectors{position:absolute;inset:0;width:100%;height:100%}
+#sectors button{position:absolute;inset:0;width:100%;height:100%;padding:0}
+#sectors span{position:absolute;transform:translate(-50%,-50%);padding:.3em .62em;white-space:nowrap;background:#071015e8;color:#fff6e2;border:1px solid #e8d6ab80;font:600 clamp(11px,1vw,15px)/1.45 system-ui;box-shadow:0 2px 9px #0009}
+#sectors button:is(:hover,:focus-visible,[aria-pressed=true]) span{color:#17150d;background:#f3d596;border-color:#fff4cc}
+article{min-width:0}
+nav{gap:8px}
+nav button{width:38px;height:38px;border:1px solid var(--line);color:var(--gold);font:22px Georgia}
+nav button:hover{background:#e5bd7822}
+h2{font-size:clamp(38px,4.25vw,70px);line-height:1.1;margin:18px 0 12px;letter-spacing:-.035em}
+#meta{display:flex;align-items:center;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:14px}
+#status{background:#deb26512;color:#efc680;padding:4px 10px;border:1px solid #deb26555;font-size:13px}
+#status[data-state=merged],#status[data-state=verified]{color:#9de3c6;border-color:#9de3c655}
+h3{margin:22px 0 6px}
+p{margin:0;color:#ced7d7;text-wrap:pretty}
+.actions{margin-top:26px;display:flex;align-items:center;gap:22px;flex-wrap:wrap;font-size:14px}
+footer{border-top:1px solid var(--line);padding:20px 0;color:var(--muted);letter-spacing:.1em;flex-wrap:wrap;gap:12px}
+.stats{gap:24px;flex-wrap:wrap}b{color:var(--gold)}
+.role{font-size:13px;color:var(--muted);margin-top:4px}
+.portrait{border-radius:50%;border:1px solid var(--gold)}
+#title{display:flex;align-items:center;gap:14px}
+#logo{border-radius:9px;background:#eee}
+#tech{display:flex;align-items:center;gap:7px}
+.codebox{border:1px solid #506469;background:#071115;border-radius:14px;overflow:hidden;box-shadow:0 16px 48px #0005,0 0 44px color-mix(in srgb,var(--accent) 10%,transparent)}
+.codebox .row{padding:0 14px;gap:8px;font:13px/1.5 ui-monospace,monospace;overflow-wrap:anywhere}
+#file:before{content:'‹/›';margin-right:9px;color:var(--accent);font-weight:bold}
+.expand,.close,#tour{color:var(--gold);white-space:nowrap;min-height:44px}
+pre{font:clamp(13px,1.05vw,17px)/1.65 ui-monospace,monospace;tab-size:2;white-space:pre-wrap;overflow-wrap:anywhere;margin:0;padding:10px 0;counter-reset:line}
+pre span{counter-increment:line;display:block;padding:1px 10px 1px 3.3em;text-indent:-2.6em;border-left:3px solid transparent;color:#b8cbd2;transition:background .35s,color .35s,border-color .35s}
+pre span:before{content:counter(line,decimal-leading-zero);display:inline-block;width:2.6em;font-size:.86em;color:#81979d;text-indent:0}
+.plus{color:#afe7c5}.minus{color:#ffb7a7}
+pre .lit{background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 23%,transparent),#112128);border-color:var(--accent);color:#effffc}
+pre .minus.lit{background:#55223188;border-color:#ff957f}
+pre .lit{position:relative;overflow:hidden}
+pre .lit:after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(100deg,transparent 28%,color-mix(in srgb,var(--accent) 17%,transparent),transparent 72%);animation:light 1.4s ease-out both}
+@keyframes light{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+pre strong{color:#91ccff}pre em{font-style:normal;color:#ffd99a}
+dialog{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;background:#050c10;border:0;color:inherit;padding:15px}
+dialog .codebox{max-width:1000px;margin:auto}
+dialog .codebox:before{content:attr(data-project);display:block;color:var(--gold);font:24px Georgia;padding:15px 14px 0}
+dialog pre{font-size:clamp(14px,1.45vw,21px)}
+dialog::backdrop{background:#050c10}
+body:has(dialog[open]){overflow:hidden}
+dialog .expand,.close{display:none}dialog .close{display:block}
+#stage{background:radial-gradient(ellipse at 50% 105%,color-mix(in srgb,var(--accent) 24%,#0c1a22),transparent 85%),#0b1920;overflow:hidden}
+#stage svg{display:block;width:100%;max-height:clamp(150px,22vh,270px);margin:auto}
+dialog #stage svg{max-height:34vh}
+#stage text{font:600 16px system-ui;fill:#e5f3f5;text-anchor:middle}
+#stage .small{font:13px ui-monospace,monospace;fill:#bcd0d4}
+#stage .big{font:bold 25px Georgia;fill:var(--accent)}
+#stage .wire{stroke-dasharray:5 6;animation:route 1s linear infinite}
+#stage .packet{animation:travel 2.5s ease-in-out infinite;filter:drop-shadow(0 0 5px var(--accent))}
+@keyframes travel{0%{offset-distance:0;opacity:0}12%,85%{opacity:1}100%{offset-distance:100%;opacity:0}}
+#stage .arrive{animation:arrive .65s ease-out both;transform-box:fill-box;transform-origin:center}
+#stage .slide{animation:slide 1.25s cubic-bezier(.2,.7,.2,1) both}
+@keyframes slide{from{transform:translateX(-174px)}}
+@keyframes route{to{stroke-dashoffset:-22}}
+@keyframes arrive{from{opacity:0;transform:translateY(6px) scale(.95)}}
+#caption{font:500 15px/1.4 system-ui;text-align:center;min-height:3.6em;display:grid;place-items:center;padding:5px 14px 10px;color:#e1edf2}
+#controls{display:flex;align-items:center;gap:8px;padding:8px 12px;background:#101e23;border-top:1px solid #35494f}
+#controls button{min-height:44px}
+#toggle{background:var(--gold);color:#091419;border-radius:50%;width:44px;flex-shrink:0;font-size:18px}
+#steps{display:flex;flex:1;gap:8px}
+#steps button{flex:1;position:relative;font-size:13px;color:#acbcc2;padding:0 0 7px}
+#steps button[aria-current=true]{color:white;font-weight:600}
+#steps button:before,#steps button:after{content:'';position:absolute;bottom:4px;left:0;right:0;height:3px;border-radius:4px;background:#324549}
+#steps button:after{background:var(--accent);transform-origin:left;transform:scaleX(var(--progress,0))}
+#steps button:hover,#tour:hover,.expand:hover,.close:hover{color:white}
+.paused *{animation-play-state:paused!important}
+.paused #stage :is(.arrive,.slide),.paused pre .lit:after{animation:none}
+@media(prefers-reduced-motion:reduce){#stage *,pre span,pre .lit:after{animation:none!important;transition:none}}
+#study,#timeline{width:min(92%,1500px);border-top:1px solid var(--line);padding:32px 0}
+#study{display:grid;grid-template-columns:1fr 1fr;gap:6%}
+#study>div{min-width:0}
+#study h3{margin-top:0}
+.subtitle{font:normal clamp(24px,2.2vw,36px)/1.2 Georgia;margin:10px 0 16px}
+#flow{display:flex;align-items:center;gap:7px;margin:20px 0;color:var(--gold)}
+#flow span{flex:1;text-align:center;background:#14262b;padding:12px 4px;font:13px/1.5 monospace;color:#dce9e6;overflow-wrap:anywhere}
+#demo{padding:18px;border:1px solid #385054;background:#0a171c}
+#demo label{display:block;color:#d1e0e1;font-size:14px}
+select,input{max-width:100%;margin:8px 0;display:block;font:inherit;accent-color:var(--gold)}
+select{background:#183039;color:white;padding:8px;border:1px solid #48616a}
+output{display:block;font:14px/1.7 monospace;color:#addfce;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:8px}
+#links{display:flex;flex-wrap:wrap;gap:10px 18px;margin:16px 0}
+#links a,#notes,#timeline a{font-size:14px;color:var(--gold);text-decoration:underline;text-underline-offset:4px}
+#record{line-height:1.7;color:var(--muted);font:14px/1.7 monospace}
+#proof{font-size:16px;color:#ced7d7}
+#history{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:16px}
+#history button{text-align:left;border-left:2px solid #516369;padding:10px 12px;background:#112126}
+#history button:hover,#history button[aria-current=true]{border-color:var(--gold);background:#1e3236}
+#history small{display:block;font-size:12px;color:var(--muted)}
+#history strong{display:block;font-weight:500;margin:4px 0}
+#history .caps{letter-spacing:.07em}
+#source,#detail{color:var(--gold)}
+#source{font-weight:650}
+#status[data-state=approved]{color:#a4e9bc;border-color:#9de3c655}
+#history button{overflow-wrap:anywhere}
+#detail{padding:12px 18px;background:#e5bd78;color:#101b1c;font-weight:650}
+@media(max-width:900px){
+ #study,#timeline{max-width:580px}#study{grid-template-columns:1fr;gap:30px}
+ #history{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .role{font-size:12px}
+}
+@media(max-width:900px){
+main{display:block;padding:14px 0 32px}#map{max-width:620px}article{margin:12px auto;max-width:580px}
+header{padding:16px 0}.identity{gap:6px}.name{font-size:17px}.caps,footer{font-size:10px}.stats{gap:12px}
+}
+@media(max-width:550px){
+header svg{display:none}.portrait{width:32px;height:32px}header .caps{font-size:8px}h1{font-size:21px}#sectors span{font-size:clamp(9px,2.6vw,12px);padding:3px}
+header .name{font-size:14px}header .identity:last-child{flex-shrink:0}
+.role{max-width:190px}#history button{font-size:14px;padding:8px}#history small{font-size:11px}
+#flow span{font-size:11px}#flow{gap:3px}pre{font-size:12px}
+#map{width:108%;margin-left:-4%}footer{font-size:9px}.actions{gap:14px}
+}
+main{grid-template-columns:46% 51%;gap:3%;padding:20px 0}
+header{padding:14px 0}
+#title h2{font-size:clamp(32px,3.4vw,50px);margin:6px 0 10px}
+#title img{width:32px;height:32px}
+#meta{margin-bottom:14px}
+#mapJump{display:none}
+.actions{margin:14px 0 0;justify-content:space-between}
+#detail{background:none;padding:8px 0;color:var(--gold)}
+#study h3{margin-top:18px}
+#study h3:first-child{margin-top:0}
+#study #problem{font:normal 26px/1.25 Georgia;color:#f7eedc;text-transform:none;letter-spacing:0;margin-bottom:12px}
+@media(max-width:900px){
+ main{display:flex;flex-direction:column;align-items:stretch;padding:6px 0 20px}
+ article{order:-1;width:100%}#mapJump{display:block;color:var(--gold);font-size:13px}
+ #map{scroll-margin-top:12px}
+ #study{padding-top:12px}
+}
+@media(max-width:550px){
+ #arena{letter-spacing:.08em;font-size:10px}nav{gap:5px}
+ #controls{gap:6px;padding:6px}#tour{font-size:12px;padding:2px}
+ #steps{gap:4px}#steps button{font-size:12px}
+ #caption{font-size:14px}#stage text{font-size:18px}#stage .small{font-size:15px}
+ #code{font-size:clamp(11px,3.2vw,14px)}
+ #code span{padding-left:1.3em;text-indent:-.9em;padding-right:4px}
+ #code span:before{display:none}
+ .codebox .row{font-size:12px;padding:0 8px}
+ #title h2{font-size:30px}#title{gap:10px}
+ #meta{font-size:13px;gap:8px}
+ dialog{padding:4px}dialog #code{font-size:15px}
+ .actions{font-size:13px;gap:8px}
+}
+</style>
+<header>
+ <div class="identity">
+ <svg width="48" height="52" viewBox="0 0 48 52" fill="none" stroke="#e5bd78" stroke-width="1.5" aria-hidden="true">
+ <path d="M24 2 45 13v21L24 50 3 34V13Z M24 7 8 16v15l16 13 16-13V16Z"/>
+ <path d="m13 20 7 5 4-11 4 11 7-5-3 11H16Z" fill="#e5bd78"/><path d="M17 34h14"/>
+ </svg>
+ <div><h1>Anthony Zhou</h1><div class="role">Software engineer · Open source contributor</div></div>
+ </div>
+ <a class="identity" href="https://github.com/developer-az" style="text-align:right"><div><div class="caps">The Arenas</div><div class="name">@developer-az ↗</div></div><img class="portrait" width="46" height="46" alt="" src="https://avatars.githubusercontent.com/u/154552257?s=96"></a>
+</header>
+<main>
+ <div id="map"><canvas width="1800" height="1800" aria-hidden="true"></canvas><div id="sectors" role="group" aria-label="Select an arena"></div></div>
+ <article>
+ <div class="row"><div class="caps" id="arena"></div><nav aria-label="Browse arenas"><button aria-label="Previous arena">←</button><button aria-label="Next arena">→</button></nav></div>
+ <div aria-live="polite">
+ <div id="title"><img id="logo" width="38" height="38" alt=""><h2></h2></div>
+ <div id="meta"><span id="status"></span><span id="tech"></span></div>
+ </div>
+ <div id="screen">
+  <div class="codebox" aria-label="Animated code walkthrough" role="group">
+   <div class="row"><span id="file"></span><button class="expand">⛶ Expand</button><button class="close">Close ×</button></div>
+   <div id="stage"><svg viewBox="0 0 500 172" aria-hidden="true"></svg><p id="caption"></p></div>
+   <pre id="code"></pre>
+   <div id="controls">
+    <button id="toggle" aria-label="Pause"></button>
+    <div id="steps"><button>Before</button><button>Change</button><button>Result</button></div>
+    <button id="tour" aria-pressed="false">Play all</button>
+   </div>
+  </div>
+ </div>
+ <div class="actions"><a id="mapJump" href="#map">Arena map ↓</a><a id="detail" href="#study">Details &amp; tests ↓</a><a id="source"></a></div>
+ </article>
+</main>
+<section id="study" aria-label="Engineering case study">
+ <div>
+  <h3 id="problem"></h3><p id="work"></p>
+  <h3>Why it matters</h3><p id="impact"></p>
+  <h3>Try it yourself</h3><div class="subtitle" id="scenario"></div>
+  <p id="decision"></p><div id="flow"></div>
+  <div id="demo"><label id="prompt"></label><output aria-live="polite"></output></div>
+ </div>
+ <div>
+  <h3 id="origin"></h3><div class="subtitle" id="result"></div>
+  <p id="proof"></p><h3 style="margin-top:22px">Testing notes</h3><p id="limit"></p>
+  <h3 style="margin-top:22px">Code &amp; discussion</h3><div id="record"></div>
+  <div id="links"></div><a id="notes">My engineering notes ↗</a>
+ </div>
+</section>
+<section id="timeline" aria-label="Contribution timeline">
+ <h3>Contribution timeline · UTC</h3>
+ <div class="subtitle">My open source work</div>
+ <p>My first project was a Go release that needed to work on six platforms. Checking the ZIP files led me to an outdated setting and my first pull request here.</p>
+ <div id="history"></div>
+</section>
+<footer><div class="stats" id="stats"></div><span id="fresh"></span></footer>
+<dialog aria-label="Expanded code walkthrough"></dialog>
+<script>
+const entries = [
+ ['Release Keep','go-fast-cdn','kevinanielsen/go-fast-cdn',null,'GoReleaser · CI/CD',
+ 'I checked two earlier fixes by kevinanielsen and isthatpratham. This change from isthatpratham’s PR #237 updated how GoReleaser specifies the ZIP format.',
+ 'All six ZIP files were present, but GoReleaser still flagged an outdated setting. I opened PR #248 to fix it.',
+ 'I checked the files from a test build and the published release for Linux, macOS and Windows.', '#b76a32'],
+ ['Relay Ridge','go-fast-cdn','kevinanielsen/go-fast-cdn',248,'YAML · GoReleaser',
+ 'GoReleaser renamed the setting that tells it which build goes into each ZIP file. I updated all six entries from builds to ids.',
+ 'Each ZIP still contains the same build. The new setting addresses the error GoReleaser reported when checking the release configuration.',
+ 'The repository owner, kevinanielsen, approved the change. The go_test (20) check failed. I haven’t confirmed why.', '#779246'],
+ ['Glass Gardens','jest-dom','testing-library/jest-dom',767,'JavaScript · Accessibility',
+ 'A volume slider might store 50 but describe that setting as “Medium.” I updated toHaveDisplayValue so tests can check the label.',
+ 'Developers can catch a missing or incorrect label even when the slider’s numeric value is right.',
+ '634 tests across 64 suites passed, including coverage for value precedence and updates.', '#379178'],
+ ['Cargo Bay','Moby','moby/moby',54562,'Go · Docker Engine',
+ 'I updated both ways Docker exports images so an invalid image name returns HTTP 400. Exports by full image ID still work.',
+ 'An app can tell the user to correct an invalid name (400) or look for a missing image (404).',
+ 'The Go tests for image export passed, along with go vet.', '#357fad'],
+ ['Shell Hollow','GitUI','gitui-org/gitui',3091,'Rust · Terminal I/O',
+ 'When Helix captures a command’s output, GitUI can lose access to the screen. I added a way for GitUI to use the Unix terminal directly through /dev/tty.',
+ 'Developers can use the keyboard and see GitUI update inside Helix. They can also choose this mode with --tty.',
+ 'I checked normal terminal use, redirected output and the error GitUI shows when no terminal is available.', '#7862ab'],
+ ['Axis Peaks','Highcharts','highcharts/highcharts',25857,'TypeScript · Data visualization',
+ 'Highcharts could skip labels when a developer supplied axis values out of order. I sorted a copy of those values before Highcharts drew the axis.',
+ 'The chart shows all the expected labels, and the developer’s original list stays in the same order.',
+ '42 QUnit tests and 2 Playwright tests passed. The compressed library grew by 4 bytes.', '#bb5e76'],
+ ['Cloud Citadel','Azure SDK','Azure/azure-sdk-for-go',28336,'Go · SDK testing',
+ 'The test server used the same link for everyone requesting the next page of a list. I added a unique ID to each reader’s link.',
+ 'Two tests can now read the same list at their own pace on servers that use the IDs. Older links still work. The SDK’s code generator needs a separate update to use the new IDs.',
+ 'The Windows and Linux builds passed. I also ran the azcore tests and go vet locally.', '#4796b6'],
+ ['Vault of Time','GreptimeDB','GreptimeTeam/greptimedb',12059,'Rust · SQL · JSON2',
+ 'GreptimeDB rejected json_to_string on JSON2 columns before the query ran. I updated the function to accept the type GreptimeDB uses while planning the query.',
+ 'Users can convert a full JSON2 column to text with the same SQL function they use for older JSON columns.',
+ 'All 29 JSON function tests passed. The SQL examples also passed on a single server and in a distributed setup.', '#ae724e']
+].map(([land,name,repo,pr,tech,work,impact,proof,color])=>({land,name,repo,pr,tech,work,impact,proof,color,state:pr?'open':'verified'}))
+const $ = selector=>document.querySelector(selector)
+const platforms=['linux-amd64','linux-arm64','linux-armv7','darwin-amd64','darwin-arm64','windows-amd64']
+const studies=[
+ {
+  date:'Jun 8, 2026',issue:232,icon:'go',sha:'f297d0432c8077025e8ee1394ae82f2c5402d521',
+  problem:'A broken release workflow',file:'.goreleaser.yaml',
+  diff:`-    format: zip
++    formats: zip`,
+  scenario:'Which ZIP file should I see?',decision:'A successful build can still leave a file out of the release. I checked the ZIP filename for each combination of operating system and processor.',
+  flow:['Go build','GoReleaser','ZIP archive'],prompt:'Choose a build target',options:platforms,
+  run:i=>`Target: ${platforms[i]}\nArchive suffix: _${platforms[i].replace('-','_')}.zip`,
+  origin:'Investigation notes',result:'Six release targets checked',
+  limit:'I documented the investigation in issue #232. The original build log is no longer available. Both fixes were already in place when I started, so I didn’t submit a separate patch for them.'
+ },
+ {
+  date:'Jul 7, 2026',issue:232,icon:'go',sha:'c5a1336031c8ed8c3ff4fc29675630e05db01f28',counts:'1 file · +6 −6',
+  problem:'An outdated ZIP setting',file:'.goreleaser.yaml',
+  diff:`   - id: linux-amd64
+-    builds:
++    ids:
+       - linux-amd64`,
+  scenario:'Compare the archive settings',decision:'GoReleaser still uses builds at the top of the file. Only the entries under archives needed the new name.',
+  flow:['Build ID','archives.ids','ZIP target'],prompt:'Compare an archive mapping',options:platforms,
+  run:i=>`Before: builds: [${platforms[i]}]\nAfter:  ids: [${platforms[i]}]`,
+  origin:'Submitted diff',result:'Six one-line replacements',
+  limit:'I still need to run goreleaser check and build a test release with this change. My earlier checks covered the original fixes.'
+ },
+ {
+  date:'Jan 1, 2027',issue:441,icon:'javascript',sha:'bc0046d7aac7863ccf68bd78c28b4b6d9b0815ee',counts:'3 files · +58 −5',
+  problem:'Tests missed slider labels',file:'src/to-have-display-value.js',test:'src/__tests__/to-have-display-value.js',
+  diff:`+function getRangeInputValue(inputElement) {
++  return (
++    inputElement.getAttribute('aria-valuetext') ||
++    inputElement.getAttribute('aria-valuenow') ||
++    inputElement.value
++  )
+ }`,
+  scenario:'Try the volume slider',decision:'For sliders, the test checks aria-valuetext first. If that’s empty, it uses aria-valuenow or, as a last resort, the slider’s own value.',
+  flow:['Range input','ARIA text','Matcher'],prompt:'Volume',slider:true,
+  run:i=>`Native value: ${i*50}\nDisplay value: ${['Low','Medium','High'][i]}`,
+  origin:'Local · Jest',result:'634 tests across 64 suites',
+  limit:'The 18 focused tests covered changing labels, missing values and how the matcher handles checkboxes and radio buttons. I didn’t test with a screen reader.'
+ },
+ {
+  date:'Jan 1, 2027',issue:48408,icon:'docker',sha:'eaa07a7bc4a50ef55d843e40d2ef9b3dadecdc0d',counts:'5 files · +65 −3',
+  problem:'Image export returned the wrong HTTP status',file:'daemon/containerd/image_exporter.go',test:'integration/image/save_test.go',
+  diff:`-  if refErr != nil {
+-    return refErr
++  if refErr != nil && !specificDigestResolved {
++    return errdefs.InvalidParameter(refErr)
+   }`,
+  scenario:'Which response should Docker send?',decision:'A 64-character image ID can look like an invalid repository name. If Docker already found the image by ID, I let the export continue.',
+  flow:['Image reference','Resolver','HTTP API'],prompt:'Request type',options:['Malformed name','Valid name, missing image','Resolved full digest'],
+  run:i=>['InvalidParameter → HTTP 400','NotFound → HTTP 404','Resolved by ID → continue export'][i],
+  origin:'Local · Go',result:'Both export paths tested',
+  limit:'I compiled the integration test for Linux. I still need to run it against a live Docker server to check both responses.'
+ },
+ {
+  date:'Jan 1, 2027',issue:2556,icon:'rust',sha:'e03a3fc6bb55eaae7a9216efceaa7478896ac851',counts:'8 files · +267 −23',
+  problem:'Helix captures terminal output',file:'src/terminal_io.rs',test:'src/terminal_io.rs',
+  diff:`+  if force_tty || !stdout_is_tty {
++    TerminalTarget::Tty
++  } else {
++    TerminalTarget::Stdout
++  }`,
+  scenario:'Where does GitUI draw the screen?',decision:'One function picks the terminal GitUI uses to set up, draw and clear the screen. Try changing how GitUI starts to see which output it uses.',
+  flow:['Helix','GitUI writer','Terminal'],prompt:'Unix launch mode',options:['Helix captures stdout','Ordinary terminal','Explicit --tty','Pipe without a controlling terminal'],
+  run:i=>['Open /dev/tty','Write to stdout','Open /dev/tty','Opening /dev/tty fails → report error'][i],
+  origin:'Local · Cargo + PTY',result:'82 GitUI tests passed',
+  limit:'I didn’t build the Windows version or test the full process of opening an external editor and returning to GitUI.'
+ },
+ {
+  date:'Jan 1, 2027',issue:23120,icon:'typescript',sha:'e66fd36c2bcdb1d67f2ebbbc14a296969744c7b2',counts:'2 files · +86 −2',
+  problem:'Linked axes dropped tick labels',file:'ts/Core/Axis/Axis.ts',test:'tests/highcharts/axis/axis-tick-positions.spec.ts',
+  diff:`- tickPositions = tickPositionsOption.slice();
++ tickPositions = tickPositionsOption.slice().sort(
++     (a, b): number => a - b
++ );`,
+  scenario:'Compare the input with the labels',decision:'JavaScript sorts values as text by default, which puts 100 before 25. I used a numeric comparison so the labels follow the scale.',
+  flow:['Custom ticks','Copy + sort','Linked axis'],prompt:'Regression case',options:['Initial render','Update with largest value first'],
+  run:i=>{
+    const ticks=i?[100,0,25,75,50]:[0,50,100,25,75]
+    const sorted=ticks.slice().sort((a,b)=>a-b)
+    return `Input:  ${ticks.join(' · ')}\nLabels: ${sorted.join(' · ')}`
+  },
+  origin:'Local · Playwright + QUnit',result:'44 axis tests passed',
+  limit:'I checked which ticks appeared, what their labels said and whether the input changed after a chart update. I didn’t run Firefox or WebKit locally.'
+ },
+ {
+  date:'Jan 2, 2027',issue:28333,icon:'go',sha:'9b75ae72c7d445d4bb5ed8423fd18005aae9d5a0',counts:'5 files · +299 −4',
+  problem:'Two readers could get each other’s results',file:'sdk/azcore/fake/internal/exported/fake.go',test:'sdk/azcore/fake/server/server_test.go',
+  diff:`+func (p *PagerResponder[T]) ID() string {
++  if p.id == "" {
++    p.id = strconv.FormatUint(pagerIDCounter.Add(1), 10)
++  }
++  return p.id
++}`,
+  scenario:'Who gets the next page?',decision:'Both readers start at /list. Switch between them to see how the new link identifies the reader, even if one stops halfway through.',
+  flow:['GET /list','Reader ID','Next page'],prompt:'Request the next page for',options:['Reader A','Reader B','Unknown reader'],
+  run:i=>`Old: /list/fake_page_1\nNew: /list/fake_page_${[17,18,99][i]}_1\n${['Reader A gets page 2','Reader B gets page 2','The example server rejects the unknown ID'][i]}`,
+  origin:'Azure Pipelines · Build 7237977',result:'3,220 tests passed across the build',
+  limit:'My tests covered readers taking turns, stopping early and sending unknown IDs. I didn’t test two requests arriving at the same time for a single reader.'
+ },
+ {
+  date:'Jan 2, 2027',issue:12056,icon:'rust',sha:'9c65637cba358002fc50e5989b662a84b84e3ef1',counts:'3 files · +96 −1',
+  problem:'SQL rejected JSON2 columns',file:'src/common/function/src/scalars/json/json_to_string.rs',test:'tests/cases/standalone/common/types/json/json2_to_string.sql',
+  diff:` DataType::Binary,
+ DataType::LargeBinary,
+ DataType::BinaryView,
++DataType::Struct(Fields::empty()),`,
+  scenario:'Compare JSON and JSON2',decision:'During planning, GreptimeDB describes a JSON2 column as an empty struct. By the time the function reads the full column, the data is in a binary format it already knows how to decode.',
+  flow:['SQL planner','Column scan','JSON text'],prompt:'Column type',options:['JSON2 · whole column','Legacy JSON'],
+  run:i=>`SELECT json_to_string(${i?'legacy':'j'}) FROM json2_to_string;\nBefore: ${i?'Binary accepted':'Struct rejected'}\nAfter: ${i?'Binary':'Struct → Binary'} → JSON text`,
+  origin:'Local · Cargo + SQLness',result:'SQL tests passed in both setups',
+  limit:'I tested full columns before and after writing the table to disk. I didn’t check other ways of reading the data or run the full project test suite.'
+ }
+]
+const ctx=$('canvas').getContext('2d')
+ctx.scale(1.8,1.8)
+ctx.translate(500,500)
+const tau=2*Math.PI, step=tau/8
+function point(angle,r){return [Math.sin(angle)*r,-Math.cos(angle)*r]}
+function path(points,fill,stroke,width=1){
+ ctx.beginPath()
+ points.forEach(([x,y])=>ctx.lineTo(x,y))
+ if(fill){ctx.closePath();ctx.fillStyle=fill;ctx.fill()}
+ if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.stroke()}
+}
+function ring(r,color,width=1,fill=null,start=0,end=tau){
+ ctx.beginPath();ctx.arc(0,0,r,start,end)
+ if(fill){ctx.fillStyle=fill;ctx.fill()}
+ ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke()
+}
+const gold='#e6be78', ink='#071419'
+let seed=42
+function rand(){seed=seed*16807%2147483647;return seed/2147483647}
+function terrain(i){
+ const {color}=entries[i],a=(i+.5)*step
+ ctx.save()
+ ctx.rotate(a)
+ ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,446,-Math.PI/2-step/2,-Math.PI/2+step/2);ctx.clip()
+ ctx.fillStyle=color;ctx.fillRect(-200,-450,400,450)
+ // Irregular triangular facets give each region a ridgeline.
+ let prev
+ for(let y=-480;y<40;y+=24){
+   const row=Array.from({length:19},(_,j)=>[j*25-225+rand()*18,y+rand()*22])
+   if(prev) for(let k=1;k<row.length;k++){
+     for(const tri of [[prev[k-1],prev[k],row[k]],[prev[k-1],row[k-1],row[k]]]){
+       path(tri,rand()<.25?`rgba(255,245,205,${rand()*.45})`:`rgba(1,18,25,${rand()*.65})`)
+     }
+   }
+   prev=row
+ }
+ const river=Array.from({length:28},(_,k)=>[30*Math.sin(k*.48+i)+rand()*10,-460+k*14])
+ for(const [w,c] of [[24,'#081a2477'],[14,i===0?'#ff9d43':'#9ce4e2aa'],[3,'#fffa']])path(river,null,c,w)
+ for(let k=0;k<220;k++){
+   const y=-440+rand()*305,x=(rand()-.5)*(-y*.82),h=4+rand()*20
+   if(Math.abs(x-30*Math.sin((460+y)/14*.48+i))<17)continue
+   if(i===3 || i===6){
+     path([[x,y],[x+rand()*24,y]],null,'#e3ffff66',2)
+   }else{
+     path([[x-h*.32,y],[x,y-h],[x+h*.32,y]],'#071d22ae')
+     path([[x-h*.32,y],[x,y-h],[x,y-4]],'#fff1bc44')
+   }
+ }
+ ctx.restore()
+}
+function landmark(i){
+ ctx.save();ctx.translate(...point((i+.5)*step,244))
+ ctx.shadowBlur=16;ctx.shadowColor='#001018'
+ function tower(x,y,w,h,roof=false){
+   const top=y-h
+   path([[x-w,y],[x-w,top],[x,top+6],[x,y+6]],'#25404a',gold)
+   path([[x,y+6],[x,top+6],[x+w,top],[x+w,y]],'#0d202d',gold)
+   path([[x-w,top],[x,top-(roof?26:6)],[x+w,top],[x,top+6]],roof?'#ce8042':'#a5d6cf',gold)
+   for(let j=top+11;j<y;j+=9)path([[x-w+3,j],[x-3,j+3]],null,'#ffdb87',2)
+ }
+ if(i===0 || i===6){
+   for(const x of [-35,35,0])tower(x,24,16,x?42:73,i===0)
+   if(i===6)path([[-27,26],[0,-38],[27,26],[8,20],[0,0],[-10,26]],'#aeedff')
+ }else if(i===1 || i===4){
+   const nodes=i===1?[[-46,22],[0,-34],[46,22],[0,4],[-46,22]]:[[0,43],[0,-40],[0,14],[34,-12],[34,-38]]
+   path(nodes,null,ink,13);path(nodes,null,gold,6)
+   for(const [x,y] of nodes){ctx.save();ctx.translate(x,y);ring(9,gold,4,ink);ctx.restore()}
+ }else if(i===2){
+   path([[-53,-34],[53,-34],[53,34],[-53,34]],ink,gold,3)
+   for(let k=0;k<3;k++){
+     const y=k*19-19
+     path([[-40,y],[40,y]],null,'#aeedcf',3)
+     ctx.save();ctx.translate([16,-22,0][k],y);ring(6,gold,2,gold);ctx.restore()
+   }
+ }else if(i===3){
+   path([[-64,8],[68,8],[39,38],[-43,38]],ink,gold,3)
+   for(let j=0;j<6;j++)tower(j%3*28-28,7-21*Math.floor(j/3),13,17)
+ }else if(i===5){
+   const points=[[-50,16],[-25,-14],[0,2],[25,-30],[50,-44]]
+   for(const [x,y] of points)tower(x,38,10,28-y)
+   path(points,null,'#ffe6ae',5)
+ }else{
+   for(let j=2;j>=0;j--){
+     const y=j*25-35
+     ctx.beginPath();ctx.ellipse(0,y+18,42,14,0,0,Math.PI)
+     ctx.lineTo(-42,y);ctx.lineTo(42,y);ctx.closePath();ctx.fillStyle=ink;ctx.fill();ctx.strokeStyle=gold;ctx.stroke()
+     ctx.beginPath();ctx.ellipse(0,y,42,14,0,0,tau);ctx.fillStyle='#507474';ctx.fill();ctx.stroke()
+   }
+ }
+ ctx.restore()
+}
+function paint(selected){
+ seed=42
+ ctx.clearRect(-500,-500,1000,1000)
+ for(let k=0;k<360;k++)path([point(k*tau/360,466),point(k*tau/360,k%5?472:482)],null,k%5?'#a3986a99':gold,k%5?1:2)
+ ring(490,'#dcb57666');ring(461,gold,2,ink);ring(451,gold,1)
+ entries.forEach((_,i)=>terrain(i))
+ entries.forEach((_,i)=>{
+   const a=i*step
+   path([[0,0],point(a,449)],null,ink,10)
+   path([[0,0],point(a,450)],null,gold,2)
+   landmark(i)
+ })
+ const begin=selected*step-Math.PI/2
+ ctx.save();ctx.shadowBlur=26;ctx.shadowColor='#ffcc64'
+ ring(450,'#ffe4a5',9,null,begin,begin+step)
+ path([point(selected*step,450),[0,0],point((selected+1)*step,450)],null,'#ffe7ac',5)
+ ctx.restore()
+ for(let i=0;i<8;i++){
+   ctx.save();ctx.rotate(i*step)
+   path([[0,-497],[9,-465],[0,-437],[-9,-465]],gold,ink,2)
+   ctx.restore()
+ }
+ ring(130,ink,10,ink);ring(128,gold,4);ring(118,'#d5aa62');ring(111,'#d5aa6266')
+ for(const side of [-1,1]){
+   ctx.save();ctx.scale(side,1)
+   for(let j=0;j<12;j++){
+     ctx.rotate(-.135)
+     path([[0,92],[13,80],[23,80],[14,88]],gold)
+     path([[0,92],[14,94],[21,101],[9,99]],'#af874b')
+   }
+   ctx.restore()
+ }
+ path([[-33,-68],[-13,-54],[0,-79],[13,-54],[33,-68],[24,-39],[-24,-39]],gold)
+ ctx.textAlign='center';ctx.font='64px Georgia';ctx.fillStyle='#ffebbd';ctx.fillText('AZ',0,24)
+ ctx.font='bold 16px system-ui';ctx.fillStyle=gold;ctx.fillText('V I C T O R',0,57)
+}
+let current=6
+const tracker='https://github.com/developer-az/su26-ai301-contribution'
+const states={open:'Open',approved:'Open · Approved',merged:'Merged',closed:'Closed',verified:'Investigation completed',draft:'Draft',changes:'Changes requested'}
+entries[1].state='approved'
+function showCode(s){
+ $('#file').textContent=s.file.split('/').pop()+(current===0?' · @isthatpratham':'')
+ $('#file').title=s.file
+ $('#code').replaceChildren()
+ for(const line of s.diff.split('\n')){
+   const row=document.createElement('span')
+   row.className=line.startsWith('+')?'plus':line.startsWith('-')?'minus':''
+   for(const part of line.split(/('.*?'|".*?"|\b(?:if|else|return|function|func|nil|number|string|zip)\b)/g)){
+     if(/^['"]/.test(part)||/^\w+$/.test(part)){
+       const token=document.createElement(/^['"]/.test(part)?'em':'strong')
+       token.textContent=part
+       row.append(token)
+     }else row.append(part)
+   }
+   $('#code').append(row)
+ }
+}
+const player=$('.codebox'),viewer=$('dialog')
+$('.expand').onclick=()=>{
+ viewer.append(player)
+ viewer.showModal()
+ $('.close').focus()
+}
+$('.close').onclick=()=>viewer.close()
+viewer.onclose=()=>{
+ $('#screen').append(player)
+ $('.expand').focus({preventScroll:true})
+}
+// Each frame pairs a short explanation with the relevant lines of the submitted diff.
+const frames=[
+ [['The release used an old ZIP setting.',1],['In PR #237, isthatpratham changed format to formats.',2],['I checked all six ZIP files across three operating systems.',2]],
+ [['The archive still used the old builds key.',2],['I switched to ids for each of the six archives.',3],['Each ZIP keeps its original build target.',1,3,4]],
+ [['The slider stores 50. Its label says “Medium.”',5],['I checked for the accessible label first.',3],['The test can now check “Medium” and fall back to the number.',3,4,5]],
+ [['An invalid image name returned a server error.',1,2],['I kept valid image IDs and flagged malformed names.',3],['Docker can tell a bad name from a missing image.',4]],
+ [['Helix captures the output that normally draws GitUI.',1],['I check whether GitUI can write to the screen.',1,2],['GitUI uses the terminal directly when output is redirected.',2,4]],
+ [['Unsorted tick positions could leave gaps in the labels.',1],['I sorted a copy of the positions numerically.',2,3],['All five labels appear. The original list stays intact.',2,3,4]],
+ [['Two readers got the same link to the next page.',1],['I gave each reader a unique ID on first use.',2,3],['The test server can send each reader the right page.',5]],
+ [['The query stopped before it could read the JSON2 column.',1,2,3],['I added the empty struct type used during planning.',4],['The existing decoder can read the full column as binary JSON.',1,4]]
+]
+const accents=['#ffb56b','#c8e990','#74e2c8','#86caff','#c8adff','#ffadc0','#76dbff','#ffbd88']
+function scene(i,step){
+ const accent=accents[i],red='#ff998d',mint='#98e4b0',gold='#ffcf85'
+ const before=step===0,after=step===2
+ const text=(x,y,s,cls='')=>`<text x="${x}" y="${y}" class="${cls}">${s}</text>`
+ const box=(x,y,w,h,stroke=accent,fill='#112631')=>`<rect x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" rx="9" fill="${fill}" stroke="${stroke}" stroke-width="1.5"/>`
+ const dot=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`
+ const path=(d,c,w=2)=>`<path d="${d}" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round" fill="none"/>`
+ const wire=(d,c=accent)=>`<path class="wire" d="${d}" stroke="${c}" stroke-width="2" fill="none"/><circle class="packet" r="4" fill="${c}" style="offset-path:path('${d}')"/>`
+ const node=(x,y,w,label,color=accent)=>box(x,y,w,38,color)+text(x,y+6,label)
+ const appear=(svg,delay=0)=>`<g class="arrive" style="animation-delay:${delay}s">${svg}</g>`
+ let art=''
+ if(i===0||i===1){
+   const key=i===0?(before?'format':'formats'):(before?'builds':'ids')
+   art+=box(86,86,134,82,before?red:accent)+text(86,74,'archives','small')+text(86,105,key,'big')
+   const targets=i===0?['Linux × 3','macOS × 2','Windows × 1']:['linux-amd64','linux-arm64','linux-armv7']
+   targets.forEach((name,j)=>{
+     const y=34+j*52,c=before?red:accent
+     art+=wire(`M153 86 C210 86 193 ${y} 244 ${y}`,c)
+     art+=appear(box(357,y,226,42,c)+path(`M265 ${y-12}h15l7 7v17h-22z M275 ${y-11}v14`,gold)+text(370,y+6,name)+(after?path(`M437 ${y}l5 5 9-11`,mint,3):''),j*.12)
+   })
+ }else if(i===2){
+   art+=box(250,86,440,130)+text(125,57,'Volume')+path('M76 95 H422','#385363',10)
+   art+=`<clipPath id="rail"><rect x="71" y="89" width="191" height="12" rx="6"/></clipPath><g clip-path="url(#rail)"><g class="${before?'slide':''}">${path('M76 95 H250',accent,10)}</g></g><g class="${before?'slide':''}">${dot(250,95,14,accent)+dot(250,95,6,'#0d2330')}</g>`
+   art+=text(78,131,'Low','small')+text(420,131,'High','small')
+   art+=appear(node(250,49,125,before?'50':'Medium',before?red:mint)+path('M244 69l6 6 6-6',accent))
+   art+=text(250,132,['value','aria-valuetext','Label matched ✓'][step],'small')
+ }else if(i===3){
+   art+=node(80,86,132,'Image API')
+   const names=['Bad name','Missing','Valid ID'],codes=[before?'500':'400','404','Export']
+   names.forEach((n,j)=>{
+     const y=34+52*j,c=j===0?(before?red:gold):j===1?accent:mint
+     art+=wire(`M146 86 Q185 ${y} 221 ${y} H360`,c)
+     art+=appear(node(282,y,130,n,c)+node(410,y,96,codes[j],c),j*.16)
+   })
+ }else if(i===4){
+   art+=node(78,87,120,'GitUI')+wire('M138 87 Q180 42 211 42 H346',before?red:'#587382')
+   art+=node(255,42,110,'stdout',before?red:'#587382')+node(412,42,120,'Helix',before?red:'#587382')
+   if(!before)art+=wire('M138 87 Q180 125 211 125 H346',mint)
+   art+=node(255,125,110,'/dev/tty',before?'#587382':mint)+box(410,121,122,76,before?'#587382':mint)
+   art+=before?text(410,128,'Blank','small'):appear(path('M361 96h97 M385 97v51 M396 110h48 M396 122h32 M396 134h46',mint)+dot(372,110,4,gold)+dot(372,127,4,accent))
+ }else if(i===5){
+   art+=text(250,23,step===1?'0    25    50    75    100':'0    50    100    25    75','small')
+   for(let j=0;j<5;j++){
+     const y=148-j*26
+     art+=path(`M66 ${y}H432`,'#37505c',1)
+     art+=appear(text(38,y+5,j*25,'small')+text(461,y+5,before&&j%2?'?':j*25,'small'),j*.09)
+   }
+   const points=[[68,136],[155,96],[245,126],[340,65],[432,55]]
+   art+=wire('M68 136 L155 96 L245 126 L340 65 L432 55',gold)
+   points.forEach(([x,y],j)=>art+=appear(dot(x,y,6,accent),.1*j))
+ }else if(i===6){
+   for(let j=0;j<2;j++){
+     const y=46+j*80,c=j?gold:accent
+     art+=node(74,y,116,'Reader '+(j?'B':'A'),c)
+     art+=wire(`M132 ${y} C192 ${y} 178 ${before?86:y} 250 ${before?86:y} H365`,c)
+     if(!before)art+=appear(node(249,y,98,'ID '+(17+j),c)+node(424,y,122,after?(j?'B · page 2':'A · page 2'):'Next page',c),j*.18)
+   }
+   if(before)art+=node(251,86,126,'Same link',red)+node(416,86,121,'Page 2 ?',red)
+ }else{
+   art+=node(79,85,123,'JSON2')+wire('M141 85 H182')
+   art+=box(250,85,144,78,before?red:accent)+text(250,77,'Planner')+text(250,103,'Struct {}','small')
+   if(before)art+=path('M345 75l20 20m0-20-20 20',red,4)+text(430,91,'Rejected')
+   else art+=wire('M322 85 H370',mint)+appear(node(426,85,113,after?'JSON text':'Binary',mint))
+ }
+ $('#stage svg').innerHTML=`<defs><pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M11 9v4m-2-2h4" stroke="${accent}" opacity=".19"/></pattern></defs><rect width="500" height="172" fill="url(#grid)"/>${art}`
+}
+const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+let frame=0,elapsed=0,last=0,playing=false,tourLeft=0,request=0
+const duration=5000
+const steps=Array.from($('#steps').children)
+function displayFrame(n){
+ frame=n
+ elapsed=0
+ const [caption,...lines]=frames[current][n]
+ $('#caption').textContent=caption
+ player.style.setProperty('--accent',accents[current])
+ scene(current,n)
+ Array.from($('#code').children).forEach((line,i)=>line.classList.toggle('lit',lines.includes(i+1)))
+ steps.forEach((button,i)=>{
+   button.setAttribute('aria-current',i===n)
+   button.style.setProperty('--progress',i<n?1:0)
+ })
+}
+function tick(now){
+ elapsed+=Math.min(100,now-last)
+ last=now
+ steps[frame].style.setProperty('--progress',Math.min(1,elapsed/duration))
+ if(elapsed>=duration){
+   if(frame<2)displayFrame(frame+1)
+   else if(tourLeft>1){tourLeft--;select(current+1,true);return}
+   else{tourLeft=0;play(false);return}
+ }
+ request=requestAnimationFrame(tick)
+}
+function play(on){
+ cancelAnimationFrame(request)
+ playing=on
+ player.classList.toggle('paused',!playing)
+ const ended=elapsed>=duration
+ $('#toggle').textContent=playing?'Ⅱ':ended?'↻':'▶'
+ $('#toggle').setAttribute('aria-label',playing?'Pause':ended?'Replay':'Play')
+ $('#tour').setAttribute('aria-pressed',tourLeft>0)
+ $('#tour').textContent=tourLeft?'Stop tour':'Play all'
+ if(on){
+   last=performance.now()
+   request=requestAnimationFrame(tick)
+ }
+}
+$('#toggle').onclick=()=>{
+ if(elapsed>=duration)displayFrame(0)
+ play(!playing)
+}
+steps.forEach((button,i)=>button.onclick=()=>{displayFrame(i);play(false)})
+$('#tour').onclick=()=>{
+ tourLeft=tourLeft?0:entries.length
+ if(tourLeft)displayFrame(0)
+ play(tourLeft>0)
+}
+reduced.onchange=()=>{if(reduced.matches)play(false)}
+function study(e,s){
+ for(const key of ['problem','scenario','decision','origin','result','limit'])$('#'+key).textContent=s[key]
+ const owners=[117576939,117576939,49996085,27259197,200196069,15981345,6844498,103400677]
+ $('#logo').src=`https://avatars.githubusercontent.com/u/${owners[current]}?s=96`
+ const icon=document.createElement('img')
+ icon.src=`https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/${s.icon}/${s.icon}-original.svg`
+ icon.alt='';icon.width=20;icon.height=20;icon.onerror=()=>icon.remove()
+ $('#tech').prepend(icon)
+ showCode(s)
+ $('#flow').replaceChildren()
+ for(const stage of s.flow){
+   if($('#flow').children.length)$('#flow').append('→')
+   const node=document.createElement('span')
+   node.textContent=stage
+   $('#flow').append(node)
+ }
+ const control=document.createElement(s.slider?'input':'select')
+ if(s.slider){
+   control.type='range';control.min=0;control.max=2;control.value=1
+ }else s.options.forEach((opt,i)=>control.add(new Option(opt,i)))
+ control.oninput=()=>{
+   const i=Number(control.value)
+   if(s.slider)control.setAttribute('aria-valuetext',['Low','Medium','High'][i])
+   $('output').textContent=s.run(i)
+ }
+ $('#prompt').replaceChildren(s.prompt,control)
+ control.oninput()
+ $('#record').textContent=e.pr?`${s.date} · ${s.counts} at submission`:`${s.date} · Issue comment by @developer-az`
+ const base=`https://github.com/${e.repo}`
+ const pr=`${base}/pull/${e.pr||237}`
+ $('#links').replaceChildren()
+ function link(label,url){
+   const a=document.createElement('a')
+   a.href=url;a.textContent=label+' ↗'
+   $('#links').append(a)
+ }
+ link(`Issue #${s.issue}`,`${base}/issues/${s.issue}`)
+ if(!e.pr){
+   link('My comment',`${base}/issues/232#issuecomment-4645216364`)
+   link('kevinanielsen · #234',`${base}/pull/234`)
+ }
+ link(e.pr?'Full diff':'isthatpratham · #237',`${pr}/files`)
+ link(s.sha.slice(0,7),`${base}/commit/${s.sha}`)
+ if(s.test)link('Regression tests',`${base}/blob/${s.sha}/${s.test}`)
+ if(e.pr)link('CI checks',`${pr}/checks`)
+ if(e.pr===248){
+   link('Owner approval',`${pr}#pullrequestreview-4645125760`)
+   link('Failed Go job',`${base}/actions/runs/28845506466/job/85548373172`)
+ }
+ if(e.pr===28336){
+   link('Azure test report','https://dev.azure.com/azure-sdk/29ec6040-b234-4e31-b139-33dc4287b756/_build/results?buildId=7237977&view=ms.vss-test-web.build-test-results-tab')
+   link('Emitter follow-up','https://github.com/Azure/typespec-azure/issues/6542')
+ }
+}
+entries.forEach((e,i)=>{
+ const item=document.createElement('button')
+ item.innerHTML=`<small>${studies[i].date} · ${e.pr?'#'+e.pr:'Issue 232'}</small><strong>${e.name}</strong><small class="caps"></small>`
+ item.onclick=()=>{select(i);$('article').scrollIntoView({block:'center'})}
+ $('#history').append(item)
+ const button=document.createElement('button')
+ const coords=[...Array.from({length:25},(_,j)=>point((i+j/24)*step,461)),
+   ...Array.from({length:25},(_,j)=>point((i+1-j/24)*step,130))]
+ button.style.clipPath=`polygon(${coords.map(([x,y])=>`${50+x/10}% ${50+y/10}%`).join(',')})`
+ const label=document.createElement('span')
+ const [x,y]=point((i+.5)*step,361)
+ label.style.left=50+x/10+'%';label.style.top=50+y/10+'%'
+ label.textContent=['Releases','CDN','jest-dom','Moby','GitUI','Charts','Azure','Greptime'][i]
+ button.setAttribute('aria-label',`${e.land}: ${e.name}`)
+  button.append(label);button.onclick=()=>{
+    select(i)
+    if(matchMedia('(max-width:900px)').matches)$('article').scrollIntoView({behavior:reduced.matches?'instant':'smooth'})
+  };$('#sectors').append(button)
+})
+function select(i,fromTour=false){
+ if(!fromTour)tourLeft=0
+ current=(i+8)%8
+ const e=entries[current]
+ paint(current)
+ Array.from($('#sectors').children).forEach((b,j)=>b.setAttribute('aria-pressed',j===current))
+ $('#arena').textContent=`Arena 0${current+1} / 08  ·  ${e.land}`
+ $('h2').textContent=e.name
+ for(const key of ['tech','work','impact','proof'])$('#'+key).textContent=e[key]
+ study(e,studies[current])
+ player.dataset.project=`${e.name} · ${e.land}`
+ displayFrame(0)
+ play(fromTour||!reduced.matches)
+ const url=new URL(location.href)
+ url.searchParams.set('arena',current+1)
+ url.hash=''
+ if(location.protocol!=='file:')history.replaceState(null,'',url)
+ $('#source').href=`https://github.com/${e.repo}/`+(e.pr?`pull/${e.pr}`:'issues/232')
+ $('#source').textContent=e.pr?`View PR #${e.pr} ↗`:'View issue #232 ↗'
+ const headings=['update-goreleaser-config-and-release-workflow','replace-deprecated-archivesbuilds-in-goreleaser-config','support-range-widgets-in-tohavedisplayvalue','correct-api-status-for-images-get-apis','support-opening-gitui-inside-helix','sort-unsorted-tickpositions-in-highcharts','unique-pager-ids-for-concurrent-fake-pagers','accept-json2-columns-in-json_to_string']
+ $('#notes').href=`${tracker}#contribution-${current+1}-${headings[current]}`
+ renderState()
+}
+function renderState(){
+ const {state}=entries[current]
+ $('#status').dataset.state=state
+ $('#status').textContent='● '+states[state]
+ entries.forEach((e,i)=>{
+   const button=$('#history').children[i]
+   button.setAttribute('aria-current',i===current)
+   button.lastChild.textContent=states[e.state]
+ })
+ const count=state=>entries.filter(e=>e.state===state).length
+ const open=entries.filter(e=>['open','draft','approved','changes'].includes(e.state)).length
+ const merged=count('merged'),approved=count('approved')
+ $('#stats').innerHTML=`${open?`<span><b>${open}</b> open ${open===1?'PR':'PRs'}${approved?` (${approved} approved)`:''}</span>`:''}
+   ${merged?`<span><b>${merged}</b> merged</span>`:''}${count('closed')?`<span><b>${count('closed')}</b> closed</span>`:''}
+   <span><b>1</b> investigation</span>`
+}
+$('nav button').onclick=()=>select(current-1)
+$('nav button:last-child').onclick=()=>select(current+1)
+const initial=Number(new URLSearchParams(location.search).get('arena'))-1
+select(entries[initial]?initial:current)
+$('#fresh').textContent='Status snapshot · Jan 2, 2027'
+async function refresh(){
+ const updates=await Promise.allSettled(entries.slice(1).map(async e=>{
+   const endpoint=`https://api.github.com/repos/${e.repo}/pulls/${e.pr}`
+   const res=await fetch(endpoint,{signal:AbortSignal.timeout(8000)})
+   if(!res.ok)throw Error(res.status)
+   const pr=await res.json()
+   const state=pr.merged_at?'merged':pr.state==='closed'?'closed':pr.draft?'draft':'open'
+   if(state!=='open'||!pr.head){e.state=state;return}
+   const reviews=await fetch(endpoint+'/reviews?per_page=100',{signal:AbortSignal.timeout(8000)})
+   if(!reviews.ok)throw Error(reviews.status)
+   const decisions=new Map()
+   for(const review of await reviews.json()){
+     if(review.user?.type==='User' && review.commit_id===pr.head.sha && ['APPROVED','CHANGES_REQUESTED','DISMISSED'].includes(review.state))
+       decisions.set(review.user.id,review.state)
+   }
+   const latest=[...decisions.values()]
+   e.state='open'
+   if(latest.includes('CHANGES_REQUESTED'))e.state='changes'
+   else if(latest.includes('APPROVED'))e.state='approved'
+ }))
+ const updated=updates.filter(r=>r.status==='fulfilled').length
+ if(updated)$('#fresh').textContent=updated===7?'Updated from GitHub':`${updated} of 7 updated · Other statuses from Jan 2, 2027`
+ renderState()
+}
+refresh()
+</script>
+</html>
