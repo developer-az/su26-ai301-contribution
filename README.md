@@ -1,8 +1,8 @@
 # Open Source Contributions
 
-**[Explore the contribution arenas](index.html)** · Download and open `index.html` in a browser to explore the map, test results, and pull request statuses.
+**[Explore the contribution arenas](https://developer-az.github.io/su26-ai301-contribution/)** · Select a contribution to explore its code, interactive example, test evidence and GitHub status. The [standalone page](index.html) also works offline with a dated status snapshot.
 
-[![Preview of the eight contribution arenas with the Azure SDK selected](arenas.webp)](index.html)
+[![Preview of the eight contribution arenas with the Azure SDK selected](arenas.webp)](https://developer-az.github.io/su26-ai301-contribution/)
 
 **Student:** Anthony Zhou  
 **Repository (Contributions 1–2):** https://github.com/kevinanielsen/go-fast-cdn  
@@ -23,7 +23,7 @@
 | # | Issue | Status |
 |---|-------|--------|
 | 1 | [#232 — Update goreleaser config and release workflow](https://github.com/kevinanielsen/go-fast-cdn/issues/232) | **Complete** |
-| 2 | [#232 follow-up — Replace deprecated `archives.builds` with `ids`](https://github.com/kevinanielsen/go-fast-cdn/issues/232) | **Submitted — Awaiting Review** ([#248](https://github.com/kevinanielsen/go-fast-cdn/pull/248)) |
+| 2 | [#232 follow-up — Replace deprecated `archives.builds` with `ids`](https://github.com/kevinanielsen/go-fast-cdn/issues/232) | **Open — owner approved, CI failed** ([#248](https://github.com/kevinanielsen/go-fast-cdn/pull/248)) |
 | 3 | [#441 — Support `range` widgets in `toHaveDisplayValue`](https://github.com/testing-library/jest-dom/issues/441) | **Submitted — Awaiting Review** ([#767](https://github.com/testing-library/jest-dom/pull/767)) |
 | 4 | [#48408 — Correct API status for images get APIs](https://github.com/moby/moby/issues/48408) | **Submitted — Awaiting Review** ([#54562](https://github.com/moby/moby/pull/54562)) |
 | 5 | [#2556 — Support opening inside of Helix](https://github.com/gitui-org/gitui/issues/2556) | **Submitted — Awaiting Review** ([#3091](https://github.com/gitui-org/gitui/pull/3091)) |
@@ -150,7 +150,7 @@ Using UMPIRE framework (adapted):
 
 ### Integration Tests
 
-- [x] Confirm upstream release workflow succeeds on `main` — **passed**: [upstream run 22668518856](https://github.com/kevinanielsen/go-fast-cdn/actions/runs/22668518856)
+- [x] Confirm upstream release workflow succeeds on `main` — recorded as passed during investigation. Historical run `22668518856` is no longer available.
 - [x] Confirm all expected release artifacts (binaries + archives for all 6 platforms) — **confirmed**: linux-amd64, linux-arm64, linux-armv7, darwin-amd64, darwin-arm64, windows-amd64
 
 ### Manual Testing
@@ -231,7 +231,8 @@ My analysis matched the maintainer's solution. I commented on the issue to claim
 
 **Contribution Number:** 2  
 **Issue:** https://github.com/kevinanielsen/go-fast-cdn/issues/232 (follow-up)  
-**Status:** Submitted — Awaiting Review  
+**Status:** Open — owner approved, CI failed
+
 **Planned branch:** `fix/goreleaser-archives-ids` (pushed)
 
 ---
@@ -321,7 +322,7 @@ Reference: [GoReleaser deprecations — archives.builds](https://goreleaser.com/
 
 **PR Link:** https://github.com/kevinanielsen/go-fast-cdn/pull/248
 
-**Status:** Open — awaiting maintainer review
+**Status:** Open. The [repository owner approved the patch](https://github.com/kevinanielsen/go-fast-cdn/pull/248#pullrequestreview-4645125760). The [Go test job](https://github.com/kevinanielsen/go-fast-cdn/actions/runs/28845506466/job/85548373172) failed; the cause remains unverified.
 
 **Suggested follow-up comment on [#232](https://github.com/kevinanielsen/go-fast-cdn/issues/232):**
 
@@ -934,7 +935,7 @@ The issue describes concurrent pagers and abandoned pagers sharing a path. The n
 - [x] `cd sdk/azcore && go vet ./fake/...` — passed
 - [x] Tests cover concurrent pagers, abandoned pager + new pager, unknown continuation IDs, stable/unique ID helpers, legacy sanitization, and link parsing.
 
-CI checks include queued/in-progress license and CLA workflows.
+The Microsoft CLA check passed. [Azure Pipelines build 7237977](https://dev.azure.com/azure-sdk/29ec6040-b234-4e31-b139-33dc4287b756/_build/results?buildId=7237977) reported 3,220 tests passed and zero failures.
 
 ---
 

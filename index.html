@@ -2,7 +2,8 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>The Arenas · Anthony Zhou</title>
+<title>Anthony Zhou · Open Source Engineering · The Arenas</title>
+<meta name="description" content="Explore Anthony Zhou’s open source contributions through interactive demonstrations, source diffs and regression tests.">
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--gold:#e5bd78;--line:#bfa27342;--muted:#a4b3b5}
@@ -22,13 +23,13 @@ a,button{color:inherit;cursor:pointer;text-decoration:none}
 a:hover{text-decoration:underline}
 button{background:none;border:none;font:inherit}
 button:focus-visible,a:focus-visible{outline:3px solid white;outline-offset:4px}
-main{display:grid;grid-template-columns:59% 37%;gap:3%;align-items:center;flex:1;padding:26px 0}
+main{display:grid;grid-template-columns:52% 44%;gap:4%;align-items:center;padding:26px 0}
 #map{position:relative;width:min(100%,max(620px,80vh));margin:auto;aspect-ratio:1}
 canvas,#sectors{position:absolute;inset:0;width:100%;height:100%}
 #sectors button{position:absolute;inset:0;width:100%;height:100%;padding:0}
 #sectors span{position:absolute;transform:translate(-50%,-50%);padding:.3em .62em;white-space:nowrap;background:#071015e8;color:#fff6e2;border:1px solid #e8d6ab80;font:600 clamp(11px,1vw,15px)/1.45 system-ui;box-shadow:0 2px 9px #0009}
 #sectors button:is(:hover,:focus-visible,[aria-pressed=true]) span{color:#17150d;background:#f3d596;border-color:#fff4cc}
-article{max-width:510px}
+article{min-width:0}
 nav{gap:8px}
 nav button{width:38px;height:38px;border:1px solid var(--line);color:var(--gold);font:22px Georgia}
 nav button:hover{background:#e5bd7822}
@@ -38,18 +39,66 @@ h2{font-size:clamp(38px,4.25vw,70px);line-height:1.1;margin:18px 0 12px;letter-s
 #status[data-state=merged],#status[data-state=verified]{color:#9de3c6;border-color:#9de3c655}
 h3{margin:22px 0 6px}
 p{margin:0;color:#ced7d7;text-wrap:pretty}
-#proof{font-size:14px;color:#adc1c4}
 .actions{margin-top:26px;display:flex;align-items:center;gap:22px;flex-wrap:wrap;font-size:14px}
-#source{background:linear-gradient(110deg,#f7daa0,#d8af69);padding:12px 20px;color:#191912;font-weight:650}
-#notes{color:var(--gold)}
 footer{border-top:1px solid var(--line);padding:20px 0;color:var(--muted);letter-spacing:.1em;flex-wrap:wrap;gap:12px}
-.stats{gap:24px}b{color:var(--gold)}
+.stats{gap:24px;flex-wrap:wrap}b{color:var(--gold)}
+.role{font-size:13px;color:var(--muted);margin-top:4px}
+.portrait{border-radius:50%;border:1px solid var(--gold)}
+#title{display:flex;align-items:center;gap:14px}
+#logo{border-radius:9px;background:#eee}
+#tech{display:flex;align-items:center;gap:7px}
+.codebox,dialog{border:1px solid #385054;background:#060e12;padding:0;color:#dae6e7}
+.codebox{margin-top:20px}
+.codebox .row,dialog .row{background:#132327;padding:8px 12px;gap:10px;font:12px/1.5 monospace;overflow-wrap:anywhere}
+.expand,dialog button{color:var(--gold);white-space:nowrap;padding:6px}
+pre{font:13px/1.65 ui-monospace,monospace;tab-size:2;white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0}
+pre span{display:block;padding:1px 12px}
+.plus{color:#a4e9bc;background:#153b305e}.minus{color:#ffb7a7;background:#4b20275e}
+pre strong{color:#95cfff}pre em{font-style:normal;color:#ffd99a}
+dialog{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0}
+dialog pre{font-size:clamp(15px,2vw,24px)}
+dialog::backdrop{background:#050c10}
+#study,#timeline{width:min(92%,1500px);border-top:1px solid var(--line);padding:32px 0}
+#study{display:grid;grid-template-columns:1fr 1fr;gap:6%}
+#study>div{min-width:0}
+#study h3{margin-top:0}
+.subtitle{font:normal clamp(24px,2.2vw,36px)/1.2 Georgia;margin:10px 0 16px}
+#flow{display:flex;align-items:center;gap:7px;margin:20px 0;color:var(--gold)}
+#flow span{flex:1;text-align:center;background:#14262b;padding:12px 4px;font:13px/1.5 monospace;color:#dce9e6;overflow-wrap:anywhere}
+#demo{padding:18px;border:1px solid #385054;background:#0a171c}
+#demo label{display:block;color:#d1e0e1;font-size:14px}
+select,input{max-width:100%;margin:8px 0;display:block;font:inherit;accent-color:var(--gold)}
+select{background:#183039;color:white;padding:8px;border:1px solid #48616a}
+output{display:block;font:14px/1.7 monospace;color:#addfce;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:8px}
+#links{display:flex;flex-wrap:wrap;gap:10px 18px;margin:16px 0}
+#links a,#notes,#timeline a{font-size:14px;color:var(--gold);text-decoration:underline;text-underline-offset:4px}
+#record{line-height:1.7;color:var(--muted);font:14px/1.7 monospace}
+#proof{font-size:16px;color:#ced7d7}
+#history{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:16px}
+#history button{text-align:left;border-left:2px solid #516369;padding:10px 12px;background:#112126}
+#history button:hover,#history button[aria-current=true]{border-color:var(--gold);background:#1e3236}
+#history small{display:block;font-size:12px;color:var(--muted)}
+#history strong{display:block;font-weight:500;margin:4px 0}
+#history .caps{letter-spacing:.07em}
+#source,#detail{color:var(--gold)}
+#source{font-weight:650}
+#status[data-state=approved]{color:#a4e9bc;border-color:#9de3c655}
+#history button{overflow-wrap:anywhere}
+#detail{padding:12px 18px;background:#e5bd78;color:#101b1c;font-weight:650}
+@media(max-width:900px){
+ #study,#timeline{max-width:580px}#study{grid-template-columns:1fr;gap:30px}
+ #history{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .role{font-size:12px}
+}
 @media(max-width:900px){
 main{display:block;padding:14px 0 32px}#map{max-width:620px}article{margin:12px auto;max-width:580px}
 header{padding:16px 0}.identity{gap:6px}.name{font-size:17px}.caps,footer{font-size:10px}.stats{gap:12px}
 }
 @media(max-width:550px){
-header svg{display:none}header .caps{font-size:8px}h1{font-size:19px}#sectors span{font-size:clamp(9px,2.6vw,12px);padding:3px}
+header svg{display:none}.portrait{width:32px;height:32px}header .caps{font-size:8px}h1{font-size:21px}#sectors span{font-size:clamp(9px,2.6vw,12px);padding:3px}
+header .name{font-size:14px}header .identity:last-child{flex-shrink:0}
+.role{max-width:190px}#history button{font-size:14px;padding:8px}#history small{font-size:11px}
+#flow span{font-size:11px}#flow{gap:3px}pre{font-size:12px}
 #map{width:108%;margin-left:-4%}footer{font-size:9px}.actions{gap:14px}
 }
 </style>
@@ -59,34 +108,55 @@ header svg{display:none}header .caps{font-size:8px}h1{font-size:19px}#sectors sp
  <path d="M24 2 45 13v21L24 50 3 34V13Z M24 7 8 16v15l16 13 16-13V16Z"/>
  <path d="m13 20 7 5 4-11 4 11 7-5-3 11H16Z" fill="#e5bd78"/><path d="M17 34h14"/>
  </svg>
- <div><h1>THE ARENAS</h1><div class="caps">Open source contributions</div></div>
+ <div><h1>Anthony Zhou</h1><div class="role">Software engineer · Open source contributor</div></div>
  </div>
- <a href="https://github.com/developer-az" style="text-align:right"><div class="caps">Victor · @developer-az</div><div class="name">Anthony Zhou ↗</div></a>
+ <a class="identity" href="https://github.com/developer-az" style="text-align:right"><div><div class="caps">The Arenas</div><div class="name">@developer-az ↗</div></div><img class="portrait" width="46" height="46" alt="" src="https://avatars.githubusercontent.com/u/154552257?s=96"></a>
 </header>
 <main>
  <div id="map"><canvas width="1800" height="1800" aria-hidden="true"></canvas><div id="sectors" role="group" aria-label="Select an arena"></div></div>
  <article>
  <div class="row"><div class="caps" id="arena"></div><nav aria-label="Browse arenas"><button aria-label="Previous arena">←</button><button aria-label="Next arena">→</button></nav></div>
  <div aria-live="polite">
- <h2></h2><div id="meta"><span id="status"></span><span id="tech"></span></div>
- <h3>What I did</h3><p id="work"></p>
+ <div id="title"><img id="logo" width="38" height="38" alt=""><h2></h2></div>
+ <div id="meta"><span id="status"></span><span id="tech"></span></div>
+ <h3 id="problem"></h3><p id="work"></p>
+ <div class="codebox"><div class="row"><span id="file"></span><button class="expand">Expand ↗</button></div><pre id="code"></pre></div>
  <h3>Impact</h3><p id="impact"></p>
- <h3>Evidence</h3><p id="proof"></p>
- <div class="actions"><a id="source"></a><a id="notes">Field notes ↗</a></div>
+ <div class="actions"><a id="detail" href="#study">Demo &amp; evidence ↓</a><a id="source"></a></div>
  </div>
  </article>
 </main>
+<section id="study" aria-label="Engineering case study">
+ <div>
+  <h3>Interactive model · illustrative</h3><div class="subtitle" id="scenario"></div>
+  <p id="decision"></p><div id="flow"></div>
+  <div id="demo"><label id="prompt"></label><output aria-live="polite"></output></div>
+ </div>
+ <div>
+  <h3>Evidence · <span id="origin"></span></h3><div class="subtitle" id="result"></div>
+  <p id="proof"></p><h3 style="margin-top:22px">Scope &amp; limitations</h3><p id="limit"></p>
+  <h3 style="margin-top:22px">Source record</h3><div id="record"></div>
+  <div id="links"></div><a id="notes">My engineering notes ↗</a>
+ </div>
+</section>
+<section id="timeline" aria-label="Contribution timeline">
+ <h3>Contribution timeline · UTC</h3>
+ <div class="subtitle">From release pipelines to query planning</div>
+ <p>I started by checking how a Go project ships binaries for six targets. Since then I’ve worked on accessibility, container APIs, terminals, chart rendering, SDKs and databases.</p>
+ <div id="history"></div>
+</section>
 <footer><div class="stats" id="stats"></div><span id="fresh"></span></footer>
+<dialog aria-label="Source excerpt"><div class="row"><span id="fullpath"></span><button>Close ×</button></div><pre></pre></dialog>
 <script>
 const entries = [
  ['Release Keep','go-fast-cdn','kevinanielsen/go-fast-cdn',null,'GoReleaser · CI/CD',
- 'I traced a failing release workflow to outdated GoReleaser settings and validated the fixes that landed upstream in PRs #234 and #237.',
+ 'I checked the release fixes that kevinanielsen and isthatpratham had already merged. The excerpt below is isthatpratham’s change in #237.',
  'I confirmed the pipeline produced archives for all six targets and found one remaining deprecation. That became my follow-up PR.',
  'Snapshot builds and upstream release artifacts checked across Linux, macOS and Windows.', '#b76a32'],
  ['Relay Ridge','go-fast-cdn','kevinanielsen/go-fast-cdn',248,'YAML · GoReleaser',
  'I replaced the deprecated builds key with ids in all six archive definitions, keeping each archive tied to its original build target.',
  'The change addresses the configuration error that remained even when snapshot releases succeeded.',
- 'Six archive mappings updated. Follow-up validation is still pending.', '#779246'],
+ 'Repository owner kevinanielsen approved the patch. The go_test (20) check on the submitted commit failed; I have not verified the cause.', '#779246'],
  ['Glass Gardens','jest-dom','testing-library/jest-dom',767,'JavaScript · Accessibility',
  'I taught toHaveDisplayValue to check a slider’s aria-valuetext first, then aria-valuenow, then its native value.',
  'Tests can assert a meaningful label like “Medium” even when the slider stores a number.',
@@ -106,13 +176,129 @@ const entries = [
  ['Cloud Citadel','Azure SDK','Azure/azure-sdk-for-go',28336,'Go · SDK testing',
  'I gave each fake pager a unique ID and added helpers to read it from continuation links while preserving legacy URL handling.',
  'Fake servers can keep two pagers on the same endpoint from consuming each other’s results. Generated servers still need a separate emitter update.',
- '3,220 tests passed in Azure CI. Regression cases cover interleaved and abandoned pagers.', '#4796b6'],
+ 'Windows and Linux jobs passed. My regression cases cover interleaved pagers, abandoned reads and unknown IDs. I also ran the azcore tests and go vet locally.', '#4796b6'],
  ['Vault of Time','GreptimeDB','GreptimeTeam/greptimedb',12059,'Rust · SQL · JSON2',
  'I reproduced a query planning failure and added the empty struct type that represents a JSON2 column to the json_to_string signature.',
  'Whole-column JSON2 reads can reach the existing binary JSON decoder. Other scan paths remain unverified.',
  '29 JSON scalar tests passed. SQL regressions passed in standalone and distributed modes.', '#ae724e']
 ].map(([land,name,repo,pr,tech,work,impact,proof,color])=>({land,name,repo,pr,tech,work,impact,proof,color,state:pr?'open':'verified'}))
 const $ = selector=>document.querySelector(selector)
+const platforms=['linux-amd64','linux-arm64','linux-armv7','darwin-amd64','darwin-arm64','windows-amd64']
+const studies=[
+ {
+  date:'Jun 8, 2026',issue:232,icon:'go',sha:'f297d0432c8077025e8ee1394ae82f2c5402d521',
+  problem:'A broken release workflow',file:'.goreleaser.yaml',
+  diff:`-    format: zip
++    formats: zip`,
+  scenario:'Follow one release target',decision:'A passing build only told me the binary compiled. I checked which archive the release job would actually ship for each operating system and CPU.',
+  flow:['Go build','GoReleaser','ZIP archive'],prompt:'Choose a build target',options:platforms,
+  run:i=>`Target: ${platforms[i]}\nArchive suffix: _${platforms[i].replace('-','_')}.zip`,
+  origin:'Investigation notes',result:'Six release targets checked',
+  limit:'I documented my investigation in issue #232. The historical CI run is no longer available. Both fixes predate my issue comment; I submitted no PR for this investigation.'
+ },
+ {
+  date:'Jul 7, 2026',issue:232,icon:'go',sha:'c5a1336031c8ed8c3ff4fc29675630e05db01f28',counts:'1 file · +6 −6',
+  problem:'Deprecated archive configuration',file:'.goreleaser.yaml',
+  diff:`   - id: linux-amd64
+-    builds:
++    ids:
+       - linux-amd64`,
+  scenario:'Keep the same build target',decision:'Snapshot packaging could succeed even when the configuration check failed. I changed only the key inside archives, leaving the top-level builds list alone.',
+  flow:['Build ID','archives.ids','ZIP target'],prompt:'Compare an archive mapping',options:platforms,
+  run:i=>`Before: builds: [${platforms[i]}]\nAfter:  ids: [${platforms[i]}]`,
+  origin:'Submitted diff',result:'Six one-line replacements',
+  limit:'The earlier release checks covered the upstream fixes. This follow-up still needs its own goreleaser check and snapshot run.'
+ },
+ {
+  date:'Jan 1, 2027',issue:441,icon:'javascript',sha:'bc0046d7aac7863ccf68bd78c28b4b6d9b0815ee',counts:'3 files · +58 −5',
+  problem:'Sliders lost their accessible text',file:'src/to-have-display-value.js',test:'src/__tests__/to-have-display-value.js',
+  diff:`+function getRangeInputValue(inputElement) {
++  return (
++    inputElement.getAttribute('aria-valuetext') ||
++    inputElement.getAttribute('aria-valuenow') ||
++    inputElement.value
++  )
+ }`,
+  scenario:'What does the slider say?',decision:'I limited the new priority order to range inputs. For example, a volume control can expose “Medium” to a screen reader while storing 50.',
+  flow:['Range input','ARIA text','Matcher'],prompt:'Volume',slider:true,
+  run:i=>`Native value: ${i*50}\nDisplay value: ${['Low','Medium','High'][i]}`,
+  origin:'Local · Jest',result:'634 tests across 64 suites',
+  limit:'18 targeted tests ran across two projects. I checked attribute changes, fallback order and existing checkbox and radio rejection. These tests exercise the matcher, not a screen reader.'
+ },
+ {
+  date:'Jan 1, 2027',issue:48408,icon:'docker',sha:'eaa07a7bc4a50ef55d843e40d2ef9b3dadecdc0d',counts:'5 files · +65 −3',
+  problem:'Image export returned the wrong HTTP status',file:'daemon/containerd/image_exporter.go',test:'integration/image/save_test.go',
+  diff:`-  if refErr != nil {
+-    return refErr
++  if refErr != nil && !specificDigestResolved {
++    return errdefs.InvalidParameter(refErr)
+   }`,
+  scenario:'Classify an image request',decision:'A valid 64-character digest can fail repository-name parsing. I kept a successful digest resolution authoritative so a valid export would still work.',
+  flow:['Image reference','Resolver','HTTP API'],prompt:'Request type',options:['Malformed name','Valid name, missing image','Resolved full digest'],
+  run:i=>['InvalidParameter → HTTP 400','NotFound → HTTP 404','Resolved by ID → continue export'][i],
+  origin:'Local · Go',result:'Both export paths tested',
+  limit:'I compiled the Linux integration package and ran go vet. The end-to-end 400/404 test still needs a live Linux daemon.'
+ },
+ {
+  date:'Jan 1, 2027',issue:2556,icon:'rust',sha:'e03a3fc6bb55eaae7a9216efceaa7478896ac851',counts:'8 files · +267 −23',
+  problem:'Helix captures terminal output',file:'src/terminal_io.rs',test:'src/terminal_io.rs',
+  diff:`+  if force_tty || !stdout_is_tty {
++    TerminalTarget::Tty
++  } else {
++    TerminalTarget::Stdout
++  }`,
+  scenario:'Route the terminal stream',decision:'I put the decision in one function so screen setup, rendering and cleanup use the same destination. On Unix, a controlling terminal can remain available when stdout is piped.',
+  flow:['Helix','GitUI writer','Terminal'],prompt:'Unix launch mode',options:['Helix captures stdout','Ordinary terminal','Explicit --tty','Pipe without a controlling terminal'],
+  run:i=>['Open /dev/tty','Write to stdout','Open /dev/tty','Opening /dev/tty fails → report error'][i],
+  origin:'Local · Cargo + PTY',result:'82 GitUI tests passed',
+  limit:'I did not cross-compile for Windows or exercise the external editor handoff end to end.'
+ },
+ {
+  date:'Jan 1, 2027',issue:23120,icon:'typescript',sha:'e66fd36c2bcdb1d67f2ebbbc14a296969744c7b2',counts:'2 files · +86 −2',
+  problem:'Linked axes dropped tick labels',file:'ts/Core/Axis/Axis.ts',test:'tests/highcharts/axis/axis-tick-positions.spec.ts',
+  diff:`- tickPositions = tickPositionsOption.slice();
++ tickPositions = tickPositionsOption.slice().sort(
++     (a, b): number => a - b
++ );`,
+  scenario:'Normalize the tick positions',decision:'JavaScript’s default sort compares strings. I used numeric ordering on a copy to keep the caller’s array intact across chart updates.',
+  flow:['Custom ticks','Copy + sort','Linked axis'],prompt:'Regression case',options:['Initial render','Update with largest value first'],
+  run:i=>{
+    const ticks=i?[100,0,25,75,50]:[0,50,100,25,75]
+    const sorted=ticks.slice().sort((a,b)=>a-b)
+    return `Input:  ${ticks.join(' · ')}\nLabels: ${sorted.join(' · ')}`
+  },
+  origin:'Local · Playwright + QUnit',result:'44 axis tests passed',
+  limit:'The regression checks active ticks, label text and unchanged input. I did not run Firefox or WebKit locally.'
+ },
+ {
+  date:'Jan 2, 2027',issue:28333,icon:'go',sha:'9b75ae72c7d445d4bb5ed8423fd18005aae9d5a0',counts:'5 files · +299 −4',
+  problem:'Two pagers shared one continuation path',file:'sdk/azcore/fake/internal/exported/fake.go',test:'sdk/azcore/fake/server/server_test.go',
+  diff:`+func (p *PagerResponder[T]) ID() string {
++  if p.id == "" {
++    p.id = strconv.FormatUint(pagerIDCounter.Add(1), 10)
++  }
++  return p.id
++}`,
+  scenario:'Resume the right pager',decision:'The request path identifies a resource, but several readers can page through it. I put an ID in each continuation link so a server can find the right responder even after another reader starts.',
+  flow:['GET /list','Pager ID','Responder'],prompt:'Choose a continuation',options:['Resume pager A','Resume pager B','Unknown pager'],
+  run:i=>`Old: /list/fake_page_1\nNew: /list/fake_page_${[17,18,99][i]}_1\n${['Responder A → page 2','Responder B → page 2','Example server → reject unknown ID'][i]}`,
+  origin:'Azure Pipelines · Build 7237977',result:'3,220 pipeline tests passed',
+  limit:'The total covers the pipeline. My regression tests interleave requests from distinct pagers. They do not establish thread safety for simultaneous calls on a single responder.'
+ },
+ {
+  date:'Jan 2, 2027',issue:12056,icon:'rust',sha:'9c65637cba358002fc50e5989b662a84b84e3ef1',counts:'3 files · +96 −1',
+  problem:'JSON2 failed at query planning',file:'src/common/function/src/scalars/json/json_to_string.rs',test:'tests/cases/standalone/common/types/json/json2_to_string.sql',
+  diff:` DataType::Binary,
+ DataType::LargeBinary,
+ DataType::BinaryView,
++DataType::Struct(Fields::empty()),`,
+  scenario:'Trace a JSON column through SQL',decision:'The planner sees an empty struct, while a whole-column scan supplies binary JSONB at execution. I changed the accepted signature and reused the existing decoder.',
+  flow:['SQL planner','Column scan','JSON text'],prompt:'Column type',options:['JSON2 · whole column','Legacy JSON'],
+  run:i=>`SELECT json_to_string(${i?'legacy':'j'}) FROM json2_to_string;\nBefore: ${i?'Binary accepted':'Struct rejected'}\nAfter: ${i?'Binary':'Struct → Binary'} → JSON text`,
+  origin:'Local · Cargo + SQLness',result:'Two SQL execution modes',
+  limit:'I exercised JSON2 and legacy JSON before and after flushing the table. I did not run the entire workspace suite.'
+ }
+]
 const ctx=$('canvas').getContext('2d')
 ctx.scale(1.8,1.8)
 ctx.translate(500,500)
@@ -242,7 +428,89 @@ function paint(selected){
 }
 let current=6
 const tracker='https://github.com/developer-az/su26-ai301-contribution'
+const states={open:'Open',approved:'Open · Approved',merged:'Merged',closed:'Closed',verified:'Investigation completed',draft:'Draft',changes:'Changes requested'}
+entries[1].state='approved'
+function showCode(s){
+ $('#file').textContent=s.file.split('/').pop()+' · excerpt'
+ $('#fullpath').textContent=s.file
+ $('#code').replaceChildren()
+ for(const line of s.diff.split('\n')){
+   const row=document.createElement('span')
+   row.className=line.startsWith('+')?'plus':line.startsWith('-')?'minus':''
+   for(const part of line.split(/('.*?'|".*?"|\b(?:if|else|return|function|func|nil|number|string|zip)\b)/g)){
+     if(/^['"]/.test(part)||/^\w+$/.test(part)){
+       const token=document.createElement(/^['"]/.test(part)?'em':'strong')
+       token.textContent=part
+       row.append(token)
+     }else row.append(part)
+   }
+   $('#code').append(row)
+ }
+}
+$('.expand').onclick=()=>{
+ $('dialog pre').replaceChildren(...Array.from($('#code').children,row=>row.cloneNode(true)))
+ $('dialog').showModal()
+}
+$('dialog button').onclick=()=>$('dialog').close()
+function study(e,s){
+ for(const key of ['problem','scenario','decision','origin','result','limit'])$('#'+key).textContent=s[key]
+ const owners=[117576939,117576939,49996085,27259197,200196069,15981345,6844498,103400677]
+ $('#logo').src=`https://avatars.githubusercontent.com/u/${owners[current]}?s=96`
+ const icon=document.createElement('img')
+ icon.src=`https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/${s.icon}/${s.icon}-original.svg`
+ icon.alt='';icon.width=20;icon.height=20;icon.onerror=()=>icon.remove()
+ $('#tech').prepend(icon)
+ showCode(s)
+ $('#flow').replaceChildren()
+ for(const stage of s.flow){
+   if($('#flow').children.length)$('#flow').append('→')
+   const node=document.createElement('span')
+   node.textContent=stage
+   $('#flow').append(node)
+ }
+ const control=document.createElement(s.slider?'input':'select')
+ if(s.slider){
+   control.type='range';control.min=0;control.max=2;control.value=1
+ }else s.options.forEach((opt,i)=>control.add(new Option(opt,i)))
+ control.oninput=()=>{
+   const i=Number(control.value)
+   if(s.slider)control.setAttribute('aria-valuetext',['Low','Medium','High'][i])
+   $('output').textContent=s.run(i)
+ }
+ $('#prompt').replaceChildren(s.prompt,control)
+ control.oninput()
+ $('#record').textContent=e.pr?`${s.date} · ${s.counts} at submission`:`${s.date} · Issue comment by @developer-az`
+ const base=`https://github.com/${e.repo}`
+ const pr=`${base}/pull/${e.pr||237}`
+ $('#links').replaceChildren()
+ function link(label,url){
+   const a=document.createElement('a')
+   a.href=url;a.textContent=label+' ↗'
+   $('#links').append(a)
+ }
+ link(`Issue #${s.issue}`,`${base}/issues/${s.issue}`)
+ if(!e.pr){
+   link('My comment',`${base}/issues/232#issuecomment-4645216364`)
+   link('kevinanielsen · #234',`${base}/pull/234`)
+ }
+ link(e.pr?'Full diff':'isthatpratham · #237',`${pr}/files`)
+ link(s.sha.slice(0,7),`${base}/commit/${s.sha}`)
+ if(s.test)link('Regression tests',`${base}/blob/${s.sha}/${s.test}`)
+ if(e.pr)link('CI checks',`${pr}/checks`)
+ if(e.pr===248){
+   link('Owner approval',`${pr}#pullrequestreview-4645125760`)
+   link('Failed Go job',`${base}/actions/runs/28845506466/job/85548373172`)
+ }
+ if(e.pr===28336){
+   link('Azure test report','https://dev.azure.com/azure-sdk/29ec6040-b234-4e31-b139-33dc4287b756/_build/results?buildId=7237977&view=ms.vss-test-web.build-test-results-tab')
+   link('Emitter follow-up','https://github.com/Azure/typespec-azure/issues/6542')
+ }
+}
 entries.forEach((e,i)=>{
+ const item=document.createElement('button')
+ item.innerHTML=`<small>${studies[i].date} · ${e.pr?'#'+e.pr:'Issue 232'}</small><strong>${e.name}</strong><small class="caps"></small>`
+ item.onclick=()=>{select(i);$('article').scrollIntoView({block:'center'})}
+ $('#history').append(item)
  const button=document.createElement('button')
  const coords=[...Array.from({length:25},(_,j)=>point((i+j/24)*step,461)),
    ...Array.from({length:25},(_,j)=>point((i+1-j/24)*step,130))]
@@ -262,6 +530,11 @@ function select(i){
  $('#arena').textContent=`Arena 0${current+1} / 08  ·  ${e.land}`
  $('h2').textContent=e.name
  for(const key of ['tech','work','impact','proof'])$('#'+key).textContent=e[key]
+ study(e,studies[current])
+ const url=new URL(location.href)
+ url.searchParams.set('arena',current+1)
+ url.hash=''
+ if(location.protocol!=='file:')history.replaceState(null,'',url)
  $('#source').href=`https://github.com/${e.repo}/`+(e.pr?`pull/${e.pr}`:'issues/232')
  $('#source').textContent=e.pr?`View PR #${e.pr} ↗`:'View issue #232 ↗'
  const headings=['update-goreleaser-config-and-release-workflow','replace-deprecated-archivesbuilds-in-goreleaser-config','support-range-widgets-in-tohavedisplayvalue','correct-api-status-for-images-get-apis','support-opening-gitui-inside-helix','sort-unsorted-tickpositions-in-highcharts','unique-pager-ids-for-concurrent-fake-pagers','accept-json2-columns-in-json_to_string']
@@ -271,22 +544,42 @@ function select(i){
 function renderState(){
  const {state}=entries[current]
  $('#status').dataset.state=state
- $('#status').textContent='● '+({open:'Pending review',merged:'Merged',closed:'Closed',verified:'Verified upstream',draft:'Draft'})[state]
- $('#stats').innerHTML=['open','merged','verified','draft','closed'].map(s=>{
-   const count=entries.filter(e=>e.state===s).length
-   return count||s==='merged'?`<span><b>${count}</b> ${s==='open'?'pending':s}</span>`:''
- }).join('')
+ $('#status').textContent='● '+states[state]
+ entries.forEach((e,i)=>{
+   const button=$('#history').children[i]
+   button.setAttribute('aria-current',i===current)
+   button.lastChild.textContent=states[e.state]
+ })
+ const count=state=>entries.filter(e=>e.state===state).length
+ const open=entries.filter(e=>['open','draft','approved','changes'].includes(e.state)).length
+ $('#stats').innerHTML=`<span><b>${open}</b> open PRs (${count('approved')} approved)</span>
+   <span><b>${count('merged')}</b> merged</span>${count('closed')?`<span><b>${count('closed')}</b> closed</span>`:''}
+   <span><b>1</b> investigation</span>`
 }
 $('nav button').onclick=()=>select(current-1)
 $('nav button:last-child').onclick=()=>select(current+1)
-select(current)
+const initial=Number(new URLSearchParams(location.search).get('arena'))-1
+select(entries[initial]?initial:current)
 $('#fresh').textContent='Status snapshot · Jan 2, 2027'
 async function refresh(){
  const updates=await Promise.allSettled(entries.slice(1).map(async e=>{
-   const res=await fetch(`https://api.github.com/repos/${e.repo}/pulls/${e.pr}`)
+   const endpoint=`https://api.github.com/repos/${e.repo}/pulls/${e.pr}`
+   const res=await fetch(endpoint,{signal:AbortSignal.timeout(8000)})
    if(!res.ok)throw Error(res.status)
    const pr=await res.json()
-   e.state=pr.merged_at?'merged':pr.state==='closed'?'closed':pr.draft?'draft':'open'
+   const state=pr.merged_at?'merged':pr.state==='closed'?'closed':pr.draft?'draft':'open'
+   if(state!=='open'||!pr.head){e.state=state;return}
+   const reviews=await fetch(endpoint+'/reviews?per_page=100',{signal:AbortSignal.timeout(8000)})
+   if(!reviews.ok)throw Error(reviews.status)
+   const decisions=new Map()
+   for(const review of await reviews.json()){
+     if(review.user?.type==='User' && review.commit_id===pr.head.sha && ['APPROVED','CHANGES_REQUESTED','DISMISSED'].includes(review.state))
+       decisions.set(review.user.id,review.state)
+   }
+   const latest=[...decisions.values()]
+   e.state='open'
+   if(latest.includes('CHANGES_REQUESTED'))e.state='changes'
+   else if(latest.includes('APPROVED'))e.state='approved'
  }))
  const updated=updates.filter(r=>r.status==='fulfilled').length
  if(updated)$('#fresh').textContent=updated===7?'PR status · GitHub on load':`${updated}/7 refreshed · Others Jan 2, 2027`
