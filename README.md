@@ -25,7 +25,7 @@
 | 5 | [#2556 — Support opening inside of Helix](https://github.com/gitui-org/gitui/issues/2556) | **Submitted — Awaiting Review** ([#3091](https://github.com/gitui-org/gitui/pull/3091)) |
 | 6 | [#23120 — Out of order `tickPositions` on linked y-axes](https://github.com/highcharts/highcharts/issues/23120) | **Submitted — Awaiting Review** ([#25857](https://github.com/highcharts/highcharts/pull/25857)) |
 | 7 | [#28333 — Unique pager IDs for concurrent fake pagers](https://github.com/Azure/azure-sdk-for-go/issues/28333) | **Submitted — Awaiting Review** ([#28336](https://github.com/Azure/azure-sdk-for-go/pull/28336)) |
-| 8 | [#12056 — `json_to_string` rejects JSON2 columns](https://github.com/GreptimeTeam/greptimedb/issues/12056) | **Submitted — Awaiting Review** — Draft ([#12059](https://github.com/GreptimeTeam/greptimedb/pull/12059)) |
+| 8 | [#12056 — `json_to_string` rejects JSON2 columns](https://github.com/GreptimeTeam/greptimedb/issues/12056) | **Submitted — Awaiting Review** ([#12059](https://github.com/GreptimeTeam/greptimedb/pull/12059)) |
 
 ---
 
@@ -968,7 +968,7 @@ The PR follows `AGENTS.md` and notes the AI-assisted preparation. The separate f
 
 **Contribution Number:** 8  
 **Issue:** https://github.com/GreptimeTeam/greptimedb/issues/12056  
-**Status:** Submitted — Awaiting Review — Draft  
+**Status:** Submitted — Awaiting Review  
 **Pull Request:** https://github.com/GreptimeTeam/greptimedb/pull/12059  
 **Tracking issues:** [Research #14](https://github.com/developer-az/su26-ai301-contribution/issues/14) · [Work #15](https://github.com/developer-az/su26-ai301-contribution/issues/15) · [Testing #16](https://github.com/developer-az/su26-ai301-contribution/issues/16) · [Review #17](https://github.com/developer-az/su26-ai301-contribution/issues/17)
 
@@ -1057,7 +1057,7 @@ The PR is a draft and notes constraints explicitly: the fix relies on whole-colu
 ## Pull Request
 
 **PR Link:** https://github.com/GreptimeTeam/greptimedb/pull/12059  
-**Status:** Draft — open, awaiting maintainer review
+**Status:** Open — awaiting maintainer review
 
 ---
 
