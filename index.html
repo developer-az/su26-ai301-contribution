@@ -121,28 +121,28 @@ header .name{font-size:14px}header .identity:last-child{flex-shrink:0}
  <div id="meta"><span id="status"></span><span id="tech"></span></div>
  <h3 id="problem"></h3><p id="work"></p>
  <div class="codebox"><div class="row"><span id="file"></span><button class="expand">Expand ↗</button></div><pre id="code"></pre></div>
- <h3>Impact</h3><p id="impact"></p>
- <div class="actions"><a id="detail" href="#study">Demo &amp; evidence ↓</a><a id="source"></a></div>
+ <h3>Why it matters</h3><p id="impact"></p>
+ <div class="actions"><a id="detail" href="#study">Example &amp; results ↓</a><a id="source"></a></div>
  </div>
  </article>
 </main>
 <section id="study" aria-label="Engineering case study">
  <div>
-  <h3>Interactive model · illustrative</h3><div class="subtitle" id="scenario"></div>
+  <h3>Interactive example</h3><div class="subtitle" id="scenario"></div>
   <p id="decision"></p><div id="flow"></div>
   <div id="demo"><label id="prompt"></label><output aria-live="polite"></output></div>
  </div>
  <div>
-  <h3>Evidence · <span id="origin"></span></h3><div class="subtitle" id="result"></div>
-  <p id="proof"></p><h3 style="margin-top:22px">Scope &amp; limitations</h3><p id="limit"></p>
-  <h3 style="margin-top:22px">Source record</h3><div id="record"></div>
+  <h3 id="origin"></h3><div class="subtitle" id="result"></div>
+  <p id="proof"></p><h3 style="margin-top:22px">Testing notes</h3><p id="limit"></p>
+  <h3 style="margin-top:22px">Code &amp; discussion</h3><div id="record"></div>
   <div id="links"></div><a id="notes">My engineering notes ↗</a>
  </div>
 </section>
 <section id="timeline" aria-label="Contribution timeline">
  <h3>Contribution timeline · UTC</h3>
- <div class="subtitle">From release pipelines to query planning</div>
- <p>I started by checking how a Go project ships binaries for six targets. Since then I’ve worked on accessibility, container APIs, terminals, chart rendering, SDKs and databases.</p>
+ <div class="subtitle">My open source work</div>
+ <p>My first project was a Go release that needed to work on six platforms. Checking the ZIP files led me to an outdated setting and my first pull request here.</p>
  <div id="history"></div>
 </section>
 <footer><div class="stats" id="stats"></div><span id="fresh"></span></footer>
@@ -150,37 +150,37 @@ header .name{font-size:14px}header .identity:last-child{flex-shrink:0}
 <script>
 const entries = [
  ['Release Keep','go-fast-cdn','kevinanielsen/go-fast-cdn',null,'GoReleaser · CI/CD',
- 'I checked the release fixes that kevinanielsen and isthatpratham had already merged. The excerpt below is isthatpratham’s change in #237.',
- 'I confirmed the pipeline produced archives for all six targets and found one remaining deprecation. That became my follow-up PR.',
- 'Snapshot builds and upstream release artifacts checked across Linux, macOS and Windows.', '#b76a32'],
+ 'I checked two earlier fixes by kevinanielsen and isthatpratham. This change from isthatpratham’s PR #237 updated how GoReleaser specifies the ZIP format.',
+ 'All six ZIP files were present, but GoReleaser still flagged an outdated setting. I opened PR #248 to fix it.',
+ 'I checked the files from a test build and the published release for Linux, macOS and Windows.', '#b76a32'],
  ['Relay Ridge','go-fast-cdn','kevinanielsen/go-fast-cdn',248,'YAML · GoReleaser',
- 'I replaced the deprecated builds key with ids in all six archive definitions, keeping each archive tied to its original build target.',
- 'The change addresses the configuration error that remained even when snapshot releases succeeded.',
- 'Repository owner kevinanielsen approved the patch. The go_test (20) check on the submitted commit failed; I have not verified the cause.', '#779246'],
+ 'GoReleaser renamed the setting that tells it which build goes into each ZIP file. I updated all six entries from builds to ids.',
+ 'Each ZIP still contains the same build. The new setting addresses the error GoReleaser reported when checking the release configuration.',
+ 'The repository owner, kevinanielsen, approved the change. The go_test (20) check failed. I haven’t confirmed why.', '#779246'],
  ['Glass Gardens','jest-dom','testing-library/jest-dom',767,'JavaScript · Accessibility',
- 'I taught toHaveDisplayValue to check a slider’s aria-valuetext first, then aria-valuenow, then its native value.',
- 'Tests can assert a meaningful label like “Medium” even when the slider stores a number.',
+ 'A volume slider might store 50 but describe that setting as “Medium.” I updated toHaveDisplayValue so tests can check the label.',
+ 'Developers can catch a missing or incorrect label even when the slider’s numeric value is right.',
  '634 tests across 64 suites passed, including coverage for value precedence and updates.', '#379178'],
  ['Cargo Bay','Moby','moby/moby',54562,'Go · Docker Engine',
- 'I mapped malformed image references to HTTP 400 in both export backends, preserving lookups by full image ID.',
- 'API clients can tell a malformed request (400) from a missing image (404) and handle each correctly.',
- 'Targeted Go tests and vet passed. The Linux integration test compiled; a live daemon run remains pending.', '#357fad'],
+ 'I updated both ways Docker exports images so an invalid image name returns HTTP 400. Exports by full image ID still work.',
+ 'An app can tell the user to correct an invalid name (400) or look for a missing image (404).',
+ 'The Go tests for image export passed, along with go vet.', '#357fad'],
  ['Shell Hollow','GitUI','gitui-org/gitui',3091,'Rust · Terminal I/O',
- 'I routed terminal input and rendering through /dev/tty on Unix when output is redirected or the user selects --tty.',
- 'Developers can launch GitUI from Helix and keep keyboard input and screen updates working even when the editor pipes standard streams.',
- '82 tests passed. I also exercised redirected streams, normal terminal use and missing terminal errors.', '#7862ab'],
+ 'When Helix captures a command’s output, GitUI can lose access to the screen. I added a way for GitUI to use the Unix terminal directly through /dev/tty.',
+ 'Developers can use the keyboard and see GitUI update inside Helix. They can also choose this mode with --tty.',
+ 'I checked normal terminal use, redirected output and the error GitUI shows when no terminal is available.', '#7862ab'],
  ['Axis Peaks','Highcharts','highcharts/highcharts',25857,'TypeScript · Data visualization',
- 'I sorted a copy of custom tick positions numerically before Highcharts trims and renders the axis.',
- 'Linked axes can display ticks in the correct order without changing the original array supplied by the developer.',
- '42 QUnit axis tests and 2 Playwright tests passed. The compressed bundle grew by 4 bytes.', '#bb5e76'],
+ 'Highcharts could skip labels when a developer supplied axis values out of order. I sorted a copy of those values before Highcharts drew the axis.',
+ 'The chart shows all the expected labels, and the developer’s original list stays in the same order.',
+ '42 QUnit tests and 2 Playwright tests passed. The compressed library grew by 4 bytes.', '#bb5e76'],
  ['Cloud Citadel','Azure SDK','Azure/azure-sdk-for-go',28336,'Go · SDK testing',
- 'I gave each fake pager a unique ID and added helpers to read it from continuation links while preserving legacy URL handling.',
- 'Fake servers can keep two pagers on the same endpoint from consuming each other’s results. Generated servers still need a separate emitter update.',
- 'Windows and Linux jobs passed. My regression cases cover interleaved pagers, abandoned reads and unknown IDs. I also ran the azcore tests and go vet locally.', '#4796b6'],
+ 'The test server used the same link for everyone requesting the next page of a list. I added a unique ID to each reader’s link.',
+ 'Two tests can now read the same list at their own pace on servers that use the IDs. Older links still work. The SDK’s code generator needs a separate update to use the new IDs.',
+ 'The Windows and Linux builds passed. I also ran the azcore tests and go vet locally.', '#4796b6'],
  ['Vault of Time','GreptimeDB','GreptimeTeam/greptimedb',12059,'Rust · SQL · JSON2',
- 'I reproduced a query planning failure and added the empty struct type that represents a JSON2 column to the json_to_string signature.',
- 'Whole-column JSON2 reads can reach the existing binary JSON decoder. Other scan paths remain unverified.',
- '29 JSON scalar tests passed. SQL regressions passed in standalone and distributed modes.', '#ae724e']
+ 'GreptimeDB rejected json_to_string on JSON2 columns before the query ran. I updated the function to accept the type GreptimeDB uses while planning the query.',
+ 'Users can convert a full JSON2 column to text with the same SQL function they use for older JSON columns.',
+ 'All 29 JSON function tests passed. The SQL examples also passed on a single server and in a distributed setup.', '#ae724e']
 ].map(([land,name,repo,pr,tech,work,impact,proof,color])=>({land,name,repo,pr,tech,work,impact,proof,color,state:pr?'open':'verified'}))
 const $ = selector=>document.querySelector(selector)
 const platforms=['linux-amd64','linux-arm64','linux-armv7','darwin-amd64','darwin-arm64','windows-amd64']
@@ -190,28 +190,28 @@ const studies=[
   problem:'A broken release workflow',file:'.goreleaser.yaml',
   diff:`-    format: zip
 +    formats: zip`,
-  scenario:'Follow one release target',decision:'A passing build only told me the binary compiled. I checked which archive the release job would actually ship for each operating system and CPU.',
+  scenario:'Which ZIP file should I see?',decision:'A successful build can still leave a file out of the release. I checked the ZIP filename for each combination of operating system and processor.',
   flow:['Go build','GoReleaser','ZIP archive'],prompt:'Choose a build target',options:platforms,
   run:i=>`Target: ${platforms[i]}\nArchive suffix: _${platforms[i].replace('-','_')}.zip`,
   origin:'Investigation notes',result:'Six release targets checked',
-  limit:'I documented my investigation in issue #232. The historical CI run is no longer available. Both fixes predate my issue comment; I submitted no PR for this investigation.'
+  limit:'I documented the investigation in issue #232. The original build log is no longer available. Both fixes were already in place when I started, so I didn’t submit a separate patch for them.'
  },
  {
   date:'Jul 7, 2026',issue:232,icon:'go',sha:'c5a1336031c8ed8c3ff4fc29675630e05db01f28',counts:'1 file · +6 −6',
-  problem:'Deprecated archive configuration',file:'.goreleaser.yaml',
+  problem:'An outdated ZIP setting',file:'.goreleaser.yaml',
   diff:`   - id: linux-amd64
 -    builds:
 +    ids:
        - linux-amd64`,
-  scenario:'Keep the same build target',decision:'Snapshot packaging could succeed even when the configuration check failed. I changed only the key inside archives, leaving the top-level builds list alone.',
+  scenario:'Compare the archive settings',decision:'GoReleaser still uses builds at the top of the file. Only the entries under archives needed the new name.',
   flow:['Build ID','archives.ids','ZIP target'],prompt:'Compare an archive mapping',options:platforms,
   run:i=>`Before: builds: [${platforms[i]}]\nAfter:  ids: [${platforms[i]}]`,
   origin:'Submitted diff',result:'Six one-line replacements',
-  limit:'The earlier release checks covered the upstream fixes. This follow-up still needs its own goreleaser check and snapshot run.'
+  limit:'I still need to run goreleaser check and build a test release with this change. My earlier checks covered the original fixes.'
  },
  {
   date:'Jan 1, 2027',issue:441,icon:'javascript',sha:'bc0046d7aac7863ccf68bd78c28b4b6d9b0815ee',counts:'3 files · +58 −5',
-  problem:'Sliders lost their accessible text',file:'src/to-have-display-value.js',test:'src/__tests__/to-have-display-value.js',
+  problem:'Tests missed slider labels',file:'src/to-have-display-value.js',test:'src/__tests__/to-have-display-value.js',
   diff:`+function getRangeInputValue(inputElement) {
 +  return (
 +    inputElement.getAttribute('aria-valuetext') ||
@@ -219,11 +219,11 @@ const studies=[
 +    inputElement.value
 +  )
  }`,
-  scenario:'What does the slider say?',decision:'I limited the new priority order to range inputs. For example, a volume control can expose “Medium” to a screen reader while storing 50.',
+  scenario:'Try the volume slider',decision:'For sliders, the test checks aria-valuetext first. If that’s empty, it uses aria-valuenow or, as a last resort, the slider’s own value.',
   flow:['Range input','ARIA text','Matcher'],prompt:'Volume',slider:true,
   run:i=>`Native value: ${i*50}\nDisplay value: ${['Low','Medium','High'][i]}`,
   origin:'Local · Jest',result:'634 tests across 64 suites',
-  limit:'18 targeted tests ran across two projects. I checked attribute changes, fallback order and existing checkbox and radio rejection. These tests exercise the matcher, not a screen reader.'
+  limit:'The 18 focused tests covered changing labels, missing values and how the matcher handles checkboxes and radio buttons. I didn’t test with a screen reader.'
  },
  {
   date:'Jan 1, 2027',issue:48408,icon:'docker',sha:'eaa07a7bc4a50ef55d843e40d2ef9b3dadecdc0d',counts:'5 files · +65 −3',
@@ -233,11 +233,11 @@ const studies=[
 +  if refErr != nil && !specificDigestResolved {
 +    return errdefs.InvalidParameter(refErr)
    }`,
-  scenario:'Classify an image request',decision:'A valid 64-character digest can fail repository-name parsing. I kept a successful digest resolution authoritative so a valid export would still work.',
+  scenario:'Which response should Docker send?',decision:'A 64-character image ID can look like an invalid repository name. If Docker already found the image by ID, I let the export continue.',
   flow:['Image reference','Resolver','HTTP API'],prompt:'Request type',options:['Malformed name','Valid name, missing image','Resolved full digest'],
   run:i=>['InvalidParameter → HTTP 400','NotFound → HTTP 404','Resolved by ID → continue export'][i],
   origin:'Local · Go',result:'Both export paths tested',
-  limit:'I compiled the Linux integration package and ran go vet. The end-to-end 400/404 test still needs a live Linux daemon.'
+  limit:'I compiled the integration test for Linux. I still need to run it against a live Docker server to check both responses.'
  },
  {
   date:'Jan 1, 2027',issue:2556,icon:'rust',sha:'e03a3fc6bb55eaae7a9216efceaa7478896ac851',counts:'8 files · +267 −23',
@@ -247,11 +247,11 @@ const studies=[
 +  } else {
 +    TerminalTarget::Stdout
 +  }`,
-  scenario:'Route the terminal stream',decision:'I put the decision in one function so screen setup, rendering and cleanup use the same destination. On Unix, a controlling terminal can remain available when stdout is piped.',
+  scenario:'Where does GitUI draw the screen?',decision:'One function picks the terminal GitUI uses to set up, draw and clear the screen. Try changing how GitUI starts to see which output it uses.',
   flow:['Helix','GitUI writer','Terminal'],prompt:'Unix launch mode',options:['Helix captures stdout','Ordinary terminal','Explicit --tty','Pipe without a controlling terminal'],
   run:i=>['Open /dev/tty','Write to stdout','Open /dev/tty','Opening /dev/tty fails → report error'][i],
   origin:'Local · Cargo + PTY',result:'82 GitUI tests passed',
-  limit:'I did not cross-compile for Windows or exercise the external editor handoff end to end.'
+  limit:'I didn’t build the Windows version or test the full process of opening an external editor and returning to GitUI.'
  },
  {
   date:'Jan 1, 2027',issue:23120,icon:'typescript',sha:'e66fd36c2bcdb1d67f2ebbbc14a296969744c7b2',counts:'2 files · +86 −2',
@@ -260,7 +260,7 @@ const studies=[
 + tickPositions = tickPositionsOption.slice().sort(
 +     (a, b): number => a - b
 + );`,
-  scenario:'Normalize the tick positions',decision:'JavaScript’s default sort compares strings. I used numeric ordering on a copy to keep the caller’s array intact across chart updates.',
+  scenario:'Compare the input with the labels',decision:'JavaScript sorts values as text by default, which puts 100 before 25. I used a numeric comparison so the labels follow the scale.',
   flow:['Custom ticks','Copy + sort','Linked axis'],prompt:'Regression case',options:['Initial render','Update with largest value first'],
   run:i=>{
     const ticks=i?[100,0,25,75,50]:[0,50,100,25,75]
@@ -268,35 +268,35 @@ const studies=[
     return `Input:  ${ticks.join(' · ')}\nLabels: ${sorted.join(' · ')}`
   },
   origin:'Local · Playwright + QUnit',result:'44 axis tests passed',
-  limit:'The regression checks active ticks, label text and unchanged input. I did not run Firefox or WebKit locally.'
+  limit:'I checked which ticks appeared, what their labels said and whether the input changed after a chart update. I didn’t run Firefox or WebKit locally.'
  },
  {
   date:'Jan 2, 2027',issue:28333,icon:'go',sha:'9b75ae72c7d445d4bb5ed8423fd18005aae9d5a0',counts:'5 files · +299 −4',
-  problem:'Two pagers shared one continuation path',file:'sdk/azcore/fake/internal/exported/fake.go',test:'sdk/azcore/fake/server/server_test.go',
+  problem:'Two readers could get each other’s results',file:'sdk/azcore/fake/internal/exported/fake.go',test:'sdk/azcore/fake/server/server_test.go',
   diff:`+func (p *PagerResponder[T]) ID() string {
 +  if p.id == "" {
 +    p.id = strconv.FormatUint(pagerIDCounter.Add(1), 10)
 +  }
 +  return p.id
 +}`,
-  scenario:'Resume the right pager',decision:'The request path identifies a resource, but several readers can page through it. I put an ID in each continuation link so a server can find the right responder even after another reader starts.',
-  flow:['GET /list','Pager ID','Responder'],prompt:'Choose a continuation',options:['Resume pager A','Resume pager B','Unknown pager'],
-  run:i=>`Old: /list/fake_page_1\nNew: /list/fake_page_${[17,18,99][i]}_1\n${['Responder A → page 2','Responder B → page 2','Example server → reject unknown ID'][i]}`,
-  origin:'Azure Pipelines · Build 7237977',result:'3,220 pipeline tests passed',
-  limit:'The total covers the pipeline. My regression tests interleave requests from distinct pagers. They do not establish thread safety for simultaneous calls on a single responder.'
+  scenario:'Who gets the next page?',decision:'Both readers start at /list. Switch between them to see how the new link identifies the reader, even if one stops halfway through.',
+  flow:['GET /list','Reader ID','Next page'],prompt:'Request the next page for',options:['Reader A','Reader B','Unknown reader'],
+  run:i=>`Old: /list/fake_page_1\nNew: /list/fake_page_${[17,18,99][i]}_1\n${['Reader A gets page 2','Reader B gets page 2','The example server rejects the unknown ID'][i]}`,
+  origin:'Azure Pipelines · Build 7237977',result:'3,220 tests passed across the build',
+  limit:'My tests covered readers taking turns, stopping early and sending unknown IDs. I didn’t test two requests arriving at the same time for a single reader.'
  },
  {
   date:'Jan 2, 2027',issue:12056,icon:'rust',sha:'9c65637cba358002fc50e5989b662a84b84e3ef1',counts:'3 files · +96 −1',
-  problem:'JSON2 failed at query planning',file:'src/common/function/src/scalars/json/json_to_string.rs',test:'tests/cases/standalone/common/types/json/json2_to_string.sql',
+  problem:'SQL rejected JSON2 columns',file:'src/common/function/src/scalars/json/json_to_string.rs',test:'tests/cases/standalone/common/types/json/json2_to_string.sql',
   diff:` DataType::Binary,
  DataType::LargeBinary,
  DataType::BinaryView,
 +DataType::Struct(Fields::empty()),`,
-  scenario:'Trace a JSON column through SQL',decision:'The planner sees an empty struct, while a whole-column scan supplies binary JSONB at execution. I changed the accepted signature and reused the existing decoder.',
+  scenario:'Compare JSON and JSON2',decision:'During planning, GreptimeDB describes a JSON2 column as an empty struct. By the time the function reads the full column, the data is in a binary format it already knows how to decode.',
   flow:['SQL planner','Column scan','JSON text'],prompt:'Column type',options:['JSON2 · whole column','Legacy JSON'],
   run:i=>`SELECT json_to_string(${i?'legacy':'j'}) FROM json2_to_string;\nBefore: ${i?'Binary accepted':'Struct rejected'}\nAfter: ${i?'Binary':'Struct → Binary'} → JSON text`,
-  origin:'Local · Cargo + SQLness',result:'Two SQL execution modes',
-  limit:'I exercised JSON2 and legacy JSON before and after flushing the table. I did not run the entire workspace suite.'
+  origin:'Local · Cargo + SQLness',result:'SQL tests passed in both setups',
+  limit:'I tested full columns before and after writing the table to disk. I didn’t check other ways of reading the data or run the full project test suite.'
  }
 ]
 const ctx=$('canvas').getContext('2d')
@@ -552,8 +552,9 @@ function renderState(){
  })
  const count=state=>entries.filter(e=>e.state===state).length
  const open=entries.filter(e=>['open','draft','approved','changes'].includes(e.state)).length
- $('#stats').innerHTML=`<span><b>${open}</b> open PRs (${count('approved')} approved)</span>
-   <span><b>${count('merged')}</b> merged</span>${count('closed')?`<span><b>${count('closed')}</b> closed</span>`:''}
+ const merged=count('merged'),approved=count('approved')
+ $('#stats').innerHTML=`${open?`<span><b>${open}</b> open ${open===1?'PR':'PRs'}${approved?` (${approved} approved)`:''}</span>`:''}
+   ${merged?`<span><b>${merged}</b> merged</span>`:''}${count('closed')?`<span><b>${count('closed')}</b> closed</span>`:''}
    <span><b>1</b> investigation</span>`
 }
 $('nav button').onclick=()=>select(current-1)
@@ -582,7 +583,7 @@ async function refresh(){
    else if(latest.includes('APPROVED'))e.state='approved'
  }))
  const updated=updates.filter(r=>r.status==='fulfilled').length
- if(updated)$('#fresh').textContent=updated===7?'PR status · GitHub on load':`${updated}/7 refreshed · Others Jan 2, 2027`
+ if(updated)$('#fresh').textContent=updated===7?'Updated from GitHub':`${updated} of 7 updated · Other statuses from Jan 2, 2027`
  renderState()
 }
 refresh()
