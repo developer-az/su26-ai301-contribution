@@ -10,7 +10,11 @@
 **Repository (Contribution 5):** https://github.com/gitui-org/gitui  
 **Fork (Contribution 5):** https://github.com/developer-az/gitui  
 **Repository (Contribution 6):** https://github.com/highcharts/highcharts  
-**Fork (Contribution 6):** https://github.com/developer-az/highcharts
+**Fork (Contribution 6):** https://github.com/developer-az/highcharts  
+**Repository (Contribution 7):** https://github.com/Azure/azure-sdk-for-go  
+**Fork (Contribution 7):** https://github.com/developer-az/azure-sdk-for-go  
+**Repository (Contribution 8):** https://github.com/GreptimeTeam/greptimedb  
+**Fork (Contribution 8):** https://github.com/developer-az/greptimedb
 
 | # | Issue | Status |
 |---|-------|--------|
@@ -20,6 +24,8 @@
 | 4 | [#48408 — Correct API status for images get APIs](https://github.com/moby/moby/issues/48408) | **Submitted — Awaiting Review** ([#54562](https://github.com/moby/moby/pull/54562)) |
 | 5 | [#2556 — Support opening inside of Helix](https://github.com/gitui-org/gitui/issues/2556) | **Submitted — Awaiting Review** ([#3091](https://github.com/gitui-org/gitui/pull/3091)) |
 | 6 | [#23120 — Out of order `tickPositions` on linked y-axes](https://github.com/highcharts/highcharts/issues/23120) | **Submitted — Awaiting Review** ([#25857](https://github.com/highcharts/highcharts/pull/25857)) |
+| 7 | [#28333 — Unique pager IDs for concurrent fake pagers](https://github.com/Azure/azure-sdk-for-go/issues/28333) | **Submitted — Awaiting Review** ([#28336](https://github.com/Azure/azure-sdk-for-go/pull/28336)) |
+| 8 | [#12056 — `json_to_string` rejects JSON2 columns](https://github.com/GreptimeTeam/greptimedb/issues/12056) | **Submitted — Awaiting Review** — Draft ([#12059](https://github.com/GreptimeTeam/greptimedb/pull/12059)) |
 
 ---
 
@@ -852,3 +858,235 @@ Excluded during research:
 - **Contested/stale design:** Yarn #7146, Vitest #9074, Vuetify #21430, NLTK #1962, freezegun #243.
 
 Selected and implemented: Moby #48408, gitui #2556, and Highcharts #23120.
+
+---
+---
+
+# Contribution 7: Unique pager IDs for concurrent fake pagers
+
+**Contribution Number:** 7  
+**Issue:** https://github.com/Azure/azure-sdk-for-go/issues/28333  
+**Status:** Submitted — Awaiting Review  
+**Pull Request:** https://github.com/Azure/azure-sdk-for-go/pull/28336  
+**Tracking issues:** [Research #14](https://github.com/developer-az/su26-ai301-contribution/issues/14) · [Work #15](https://github.com/developer-az/su26-ai301-contribution/issues/15) · [Testing #16](https://github.com/developer-az/su26-ai301-contribution/issues/16) · [Review #17](https://github.com/developer-az/su26-ai301-contribution/issues/17)
+
+---
+
+## Why I Chose This Issue
+
+The Azure SDK for Go is a widely used Microsoft-backed cloud SDK, and this was a concrete bug in its `azcore/fake` test infrastructure. The issue was maintainer-authored, unassigned, had no open PR, and its `AGENTS.md` explicitly allows AI-assisted code, tests, and PR contributions without a human-only prose restriction.
+
+---
+
+## Understanding the Issue
+
+### Problem Description
+
+`sdk/azcore/fake` appended static `/fake_page_<N>` continuation suffixes to fake pager links, and `sdk/azcore/fake/server` sanitized those suffixes so generated fake servers tracked active `PagerResponder`s by request path only. Starting a second pager for the same operation/path before the first finished collided with the existing responder, so the second pager consumed the first pager's pages.
+
+### Expected Behavior
+
+- Continuation links carry a unique pager ID per responder.
+- Fake servers can distinguish initial requests from continuation requests and route continuations by pager ID.
+- Existing generated fake servers remain compatible via legacy suffix sanitization.
+- Existing single-pager behavior is preserved.
+
+### Affected Components
+
+- `sdk/azcore/fake/internal/exported/fake.go`
+- `sdk/azcore/fake/server/server.go`
+- `sdk/azcore/CHANGELOG.md`
+
+---
+
+## Reproduction Process
+
+The issue describes concurrent pagers and abandoned pagers sharing a path. The new tests reproduce both scenarios with a fake pager server and verify each pager receives its own pages and continuation links.
+
+---
+
+## Solution Approach
+
+### Proposed Solution
+
+- Assign each `PagerResponder` a process-unique numeric ID on first use via an atomic counter.
+- Format continuation links as `<path>/fake_page_<pagerID>_<pageNum>` (preserving query parameters).
+- Export `server.PagerID(path)` and `server.PagerResponderID(pager)` helpers for fake servers to route initial and continuation requests by ID.
+- Update `SanitizePagerPath`/`SanitizePagerPollerPath` to strip both legacy `/fake_page_<N>` and new `/fake_page_<pagerID>_<pageNum>` suffixes, keeping existing generated fake servers compatible.
+- Add changelog entry and deterministic tests.
+
+### Code Changes
+
+- **Files modified:** `sdk/azcore/fake/internal/exported/fake.go`, `sdk/azcore/fake/server/server.go`, `sdk/azcore/fake/internal/exported/fake_test.go`, `sdk/azcore/fake/server/server_test.go`, `sdk/azcore/CHANGELOG.md`
+- **Branch:** `fix/azcore-fake-pager-ids`
+- **Commit:** `9b75ae72c7d445d4bb5ed8423fd18005aae9d5a0`
+
+---
+
+## Testing Strategy
+
+- [x] `cd sdk/azcore && go test ./fake/...` — passed
+- [x] `cd sdk/azcore && go test ./...` — passed
+- [x] `cd sdk/azcore && go vet ./fake/...` — passed
+- [x] Tests cover concurrent pagers, abandoned pager + new pager, unknown continuation IDs, stable/unique ID helpers, legacy sanitization, and link parsing.
+
+CI checks include queued/in-progress license and CLA workflows.
+
+---
+
+## Implementation Notes
+
+The PR follows `AGENTS.md` and notes the AI-assisted preparation. The separate fake-server emitter change remains tracked in `Azure/typespec-azure#6542`; existing generated fake servers keep working but only servers adopting the new helpers gain concurrent-pager isolation. `sdk/samples/fakes` pins a published `azcore` version and will need its expected `/fake_page_1` output updated when dependencies are bumped.
+
+---
+
+## Pull Request
+
+**PR Link:** https://github.com/Azure/azure-sdk-for-go/pull/28336  
+**Status:** Open — awaiting maintainer review
+
+---
+
+## Learnings & Reflections
+
+- Learned how fake pager/continuation link routing works in Azure SDK's `azcore/fake` test framework.
+- Practiced preserving backward compatibility while adding API helpers and unique identifiers.
+- Gained experience writing deterministic concurrency/state tests for fake servers.
+
+---
+
+## Resources Used
+
+- [Azure/azure-sdk-for-go issue #28333](https://github.com/Azure/azure-sdk-for-go/issues/28333)
+- [Azure/azure-sdk-for-go pull request #28336](https://github.com/Azure/azure-sdk-for-go/pull/28336)
+- [Azure/typespec-azure emitter tracking #6542](https://github.com/Azure/typespec-azure/issues/6542)
+
+---
+---
+
+# Contribution 8: Accept JSON2 columns in `json_to_string`
+
+**Contribution Number:** 8  
+**Issue:** https://github.com/GreptimeTeam/greptimedb/issues/12056  
+**Status:** Submitted — Awaiting Review — Draft  
+**Pull Request:** https://github.com/GreptimeTeam/greptimedb/pull/12059  
+**Tracking issues:** [Research #14](https://github.com/developer-az/su26-ai301-contribution/issues/14) · [Work #15](https://github.com/developer-az/su26-ai301-contribution/issues/15) · [Testing #16](https://github.com/developer-az/su26-ai301-contribution/issues/16) · [Review #17](https://github.com/developer-az/su26-ai301-contribution/issues/17)
+
+---
+
+## Why I Chose This Issue
+
+GreptimeDB is a modern Rust distributed time-series/observability database. This fresh maintainer-authored bug had an exact SQL reproduction, a focused crate-level fix, deterministic SQLness/unit tests, and a contribution policy that permits AI-assisted PRs when the author understands the change and calls out assumptions/unknowns.
+
+---
+
+## Understanding the Issue
+
+### Problem Description
+
+`json_to_string(j)` failed during planning for a `JSON2` column:
+
+```text
+Failed to coerce arguments ... coercion from Struct() to the signature Uniform(1, [Binary, LargeBinary, BinaryView]) failed.
+```
+
+`JSON2` columns are planned as an empty `Struct`, while the whole-column read produces JSONB binary at execution. `JsonToStringFunction` only accepted `Binary`, `LargeBinary`, and `BinaryView`, so planning failed.
+
+### Expected Behavior
+
+`json_to_string(j)` returns the JSON text of the `JSON2` value, matching legacy `JSON` behavior.
+
+### Affected Components
+
+- `src/common/function/src/scalars/json/json_to_string.rs`
+- SQL regression tests under `tests/cases/standalone/common/types/json/`
+
+---
+
+## Reproduction Process
+
+### Steps to Reproduce
+
+```sql
+CREATE TABLE j2t (ts TIMESTAMP TIME INDEX, j JSON2, j1 JSON);
+INSERT INTO j2t VALUES (1, '{"a":{"b":1},"c":"x"}', '{"a":{"b":1},"c":"x"}');
+SELECT json_to_string(j1) FROM j2t;
+SELECT json_to_string(j) FROM j2t; -- planning error before fix
+```
+
+### Reproduction Evidence
+
+The new SQLness case failed pre-fix with the exact coercion error from the issue and passes after the signature fix.
+
+---
+
+## Solution Approach
+
+### Proposed Solution
+
+Add `DataType::Struct(Fields::empty())` to `JsonToStringFunction`'s signature, matching `json_object_keys`, because JSON2 columns are planned as an empty struct and execute as JSONB binary. Add a SQL regression case covering plain JSON2, hinted JSON2 with an expanded path, SQL `NULL`, and legacy JSON before and after a flush.
+
+### Code Changes
+
+- **Files modified:** `src/common/function/src/scalars/json/json_to_string.rs`, `tests/cases/standalone/common/types/json/json2_to_string.sql`, `tests/cases/standalone/common/types/json/json2_to_string.result`
+- **Branch:** `fix/json-to-string-json2`
+- **Commit:** `9c65637` — `fix(function): accept JSON2 columns in json_to_string`
+
+---
+
+## Testing Strategy
+
+- [x] `cargo test -p common-function json_to_string --lib` — 1 passed
+- [x] `cargo test -p common-function scalars::json --lib` — 29 passed
+- [x] `cargo sqlness bare -t json2_to_string` — standalone and distributed passed
+- [x] `cargo sqlness bare -t ':json$'` — legacy JSON cases passed in standalone and distributed
+- [x] `cargo fmt --all -- --check` — passed
+- [x] `cargo clippy -p common-function --all-targets --all-features -- -D warnings` — passed
+- [ ] Full workspace test suite — not run
+
+Tests required a temporary `protoc` 23.4 binary via `PROTOC` because the system `protoc` was missing; no repository files were changed for that.
+
+---
+
+## Implementation Notes
+
+The PR is a draft and notes constraints explicitly: the fix relies on whole-column JSON2 reads producing `Binary` JSONB before execution (verified in standalone and distributed SQL tests, not every custom scan path), and the signature accepts only the empty `Struct` used for JSON2 planning, not arbitrary structs.
+
+---
+
+## Pull Request
+
+**PR Link:** https://github.com/GreptimeTeam/greptimedb/pull/12059  
+**Status:** Draft — open, awaiting maintainer review
+
+---
+
+## Learnings & Reflections
+
+- Learned how GreptimeDB plans JSON2 columns as empty structs while executing them as JSONB binary.
+- Practiced focused Rust crate testing plus SQLness standalone/distributed integration testing.
+- Learned to document scope constraints/unknowns clearly in the PR per GreptimeDB's AI-assisted contribution guidance.
+
+---
+
+## Resources Used
+
+- [GreptimeTeam/greptimedb issue #12056](https://github.com/GreptimeTeam/greptimedb/issues/12056)
+- [GreptimeTeam/greptimedb pull request #12059](https://github.com/GreptimeTeam/greptimedb/pull/12059)
+- [GreptimeDB CONTRIBUTING AI-assisted policy](https://github.com/GreptimeTeam/greptimedb/blob/main/CONTRIBUTING.md#ai-assisted-contributions)
+
+---
+---
+
+# Round 3 Research Notes
+
+Parallel research subagents scanned AI/ML infrastructure, cloud-native/security/devtools, modern JS/edge/runtimes, and databases/streaming/compilers/systems.
+
+Excluded during research:
+
+- **AI/ML:** No implementation-ready issue cleared all policy/claim/testing gates. `semantic-router#11057` is concrete and locally testable but only `accepted`, not `ready-for-dev`/claimable; `Daft#7379` has unresolved credential API/reporter ownership; `arrow-rs#5480` is design-ambiguous/old; other projects had AI-text restrictions (Meilisearch, Qdrant, OpenAI, Ray), collaborator-only PRs, open PRs, or GPU/external-service requirements.
+- **Cloud-native:** Pulumi #25237 requires human review/editing before submission and has weaker triage provenance; Karpenter #9702/#9616 and Envoy Gateway #7878 were design-gated or tooling/DX-focused; Azure #28333 was selected.
+- **JS/edge:** Qwik #9889 was already fixed on current `main` by commit `c5e42552` (verified with Playwright dev/prod reproduction); Tiptap issues were self-claimed; many modern repos restrict AI-written PR text or require human-only vouch/review.
+- **Databases/compilers:** GreptimeDB #12056 selected; RisingWave #19952, DataFusion #15889, Telegraf #17243, and GreptimeDB #12057 remain unclaimed alternatives or share scope/design tradeoffs.
+
+Selected and implemented: Azure SDK for Go #28333 and GreptimeDB #12056.
