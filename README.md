@@ -1,6 +1,6 @@
 # Open Source Contributions
 
-**[Explore the contribution arenas](https://developer-az.github.io/su26-ai301-contribution/)** · Select a contribution to explore its code, interactive example, test evidence and GitHub status. The [standalone page](index.html) also works offline with a dated status snapshot.
+**[Watch the contribution walkthroughs](https://developer-az.github.io/su26-ai301-contribution/)** · Pick an arena or tap **Play all** to watch all eight. Each short animation illustrates the change alongside the relevant lines of code. The [standalone page](index.html) also works offline with a dated status snapshot.
 
 [![Preview of the eight contribution arenas with the Azure SDK selected](arenas.webp)](https://developer-az.github.io/su26-ai301-contribution/)
 

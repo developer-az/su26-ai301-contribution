@@ -47,17 +47,54 @@ footer{border-top:1px solid var(--line);padding:20px 0;color:var(--muted);letter
 #title{display:flex;align-items:center;gap:14px}
 #logo{border-radius:9px;background:#eee}
 #tech{display:flex;align-items:center;gap:7px}
-.codebox,dialog{border:1px solid #385054;background:#060e12;padding:0;color:#dae6e7}
-.codebox{margin-top:20px}
-.codebox .row,dialog .row{background:#132327;padding:8px 12px;gap:10px;font:12px/1.5 monospace;overflow-wrap:anywhere}
-.expand,dialog button{color:var(--gold);white-space:nowrap;padding:6px}
-pre{font:13px/1.65 ui-monospace,monospace;tab-size:2;white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0}
-pre span{display:block;padding:1px 12px}
-.plus{color:#a4e9bc;background:#153b305e}.minus{color:#ffb7a7;background:#4b20275e}
-pre strong{color:#95cfff}pre em{font-style:normal;color:#ffd99a}
-dialog{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0}
-dialog pre{font-size:clamp(15px,2vw,24px)}
+.codebox{border:1px solid #506469;background:#071115;border-radius:14px;overflow:hidden;box-shadow:0 16px 48px #0005,0 0 44px color-mix(in srgb,var(--accent) 10%,transparent)}
+.codebox .row{padding:0 14px;gap:8px;font:13px/1.5 ui-monospace,monospace;overflow-wrap:anywhere}
+#file:before{content:'‹/›';margin-right:9px;color:var(--accent);font-weight:bold}
+.expand,.close,#tour{color:var(--gold);white-space:nowrap;min-height:44px}
+pre{font:clamp(13px,1.05vw,17px)/1.65 ui-monospace,monospace;tab-size:2;white-space:pre-wrap;overflow-wrap:anywhere;margin:0;padding:10px 0;counter-reset:line}
+pre span{counter-increment:line;display:block;padding:1px 10px 1px 3.3em;text-indent:-2.6em;border-left:3px solid transparent;color:#b8cbd2;transition:background .35s,color .35s,border-color .35s}
+pre span:before{content:counter(line,decimal-leading-zero);display:inline-block;width:2.6em;font-size:.86em;color:#81979d;text-indent:0}
+.plus{color:#afe7c5}.minus{color:#ffb7a7}
+pre .lit{background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 23%,transparent),#112128);border-color:var(--accent);color:#effffc}
+pre .minus.lit{background:#55223188;border-color:#ff957f}
+pre .lit{position:relative;overflow:hidden}
+pre .lit:after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(100deg,transparent 28%,color-mix(in srgb,var(--accent) 17%,transparent),transparent 72%);animation:light 1.4s ease-out both}
+@keyframes light{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+pre strong{color:#91ccff}pre em{font-style:normal;color:#ffd99a}
+dialog{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;background:#050c10;border:0;color:inherit;padding:15px}
+dialog .codebox{max-width:1000px;margin:auto}
+dialog .codebox:before{content:attr(data-project);display:block;color:var(--gold);font:24px Georgia;padding:15px 14px 0}
+dialog pre{font-size:clamp(14px,1.45vw,21px)}
 dialog::backdrop{background:#050c10}
+body:has(dialog[open]){overflow:hidden}
+dialog .expand,.close{display:none}dialog .close{display:block}
+#stage{background:radial-gradient(ellipse at 50% 105%,color-mix(in srgb,var(--accent) 24%,#0c1a22),transparent 85%),#0b1920;overflow:hidden}
+#stage svg{display:block;width:100%;max-height:clamp(150px,22vh,270px);margin:auto}
+dialog #stage svg{max-height:34vh}
+#stage text{font:600 16px system-ui;fill:#e5f3f5;text-anchor:middle}
+#stage .small{font:13px ui-monospace,monospace;fill:#bcd0d4}
+#stage .big{font:bold 25px Georgia;fill:var(--accent)}
+#stage .wire{stroke-dasharray:5 6;animation:route 1s linear infinite}
+#stage .packet{animation:travel 2.5s ease-in-out infinite;filter:drop-shadow(0 0 5px var(--accent))}
+@keyframes travel{0%{offset-distance:0;opacity:0}12%,85%{opacity:1}100%{offset-distance:100%;opacity:0}}
+#stage .arrive{animation:arrive .65s ease-out both;transform-box:fill-box;transform-origin:center}
+#stage .slide{animation:slide 1.25s cubic-bezier(.2,.7,.2,1) both}
+@keyframes slide{from{transform:translateX(-174px)}}
+@keyframes route{to{stroke-dashoffset:-22}}
+@keyframes arrive{from{opacity:0;transform:translateY(6px) scale(.95)}}
+#caption{font:500 15px/1.4 system-ui;text-align:center;min-height:3.6em;display:grid;place-items:center;padding:5px 14px 10px;color:#e1edf2}
+#controls{display:flex;align-items:center;gap:8px;padding:8px 12px;background:#101e23;border-top:1px solid #35494f}
+#controls button{min-height:44px}
+#toggle{background:var(--gold);color:#091419;border-radius:50%;width:44px;flex-shrink:0;font-size:18px}
+#steps{display:flex;flex:1;gap:8px}
+#steps button{flex:1;position:relative;font-size:13px;color:#acbcc2;padding:0 0 7px}
+#steps button[aria-current=true]{color:white;font-weight:600}
+#steps button:before,#steps button:after{content:'';position:absolute;bottom:4px;left:0;right:0;height:3px;border-radius:4px;background:#324549}
+#steps button:after{background:var(--accent);transform-origin:left;transform:scaleX(var(--progress,0))}
+#steps button:hover,#tour:hover,.expand:hover,.close:hover{color:white}
+.paused *{animation-play-state:paused!important}
+.paused #stage :is(.arrive,.slide),.paused pre .lit:after{animation:none}
+@media(prefers-reduced-motion:reduce){#stage *,pre span,pre .lit:after{animation:none!important;transition:none}}
 #study,#timeline{width:min(92%,1500px);border-top:1px solid var(--line);padding:32px 0}
 #study{display:grid;grid-template-columns:1fr 1fr;gap:6%}
 #study>div{min-width:0}
@@ -101,6 +138,37 @@ header .name{font-size:14px}header .identity:last-child{flex-shrink:0}
 #flow span{font-size:11px}#flow{gap:3px}pre{font-size:12px}
 #map{width:108%;margin-left:-4%}footer{font-size:9px}.actions{gap:14px}
 }
+main{grid-template-columns:46% 51%;gap:3%;padding:20px 0}
+header{padding:14px 0}
+#title h2{font-size:clamp(32px,3.4vw,50px);margin:6px 0 10px}
+#title img{width:32px;height:32px}
+#meta{margin-bottom:14px}
+#mapJump{display:none}
+.actions{margin:14px 0 0;justify-content:space-between}
+#detail{background:none;padding:8px 0;color:var(--gold)}
+#study h3{margin-top:18px}
+#study h3:first-child{margin-top:0}
+#study #problem{font:normal 26px/1.25 Georgia;color:#f7eedc;text-transform:none;letter-spacing:0;margin-bottom:12px}
+@media(max-width:900px){
+ main{display:flex;flex-direction:column;align-items:stretch;padding:6px 0 20px}
+ article{order:-1;width:100%}#mapJump{display:block;color:var(--gold);font-size:13px}
+ #map{scroll-margin-top:12px}
+ #study{padding-top:12px}
+}
+@media(max-width:550px){
+ #arena{letter-spacing:.08em;font-size:10px}nav{gap:5px}
+ #controls{gap:6px;padding:6px}#tour{font-size:12px;padding:2px}
+ #steps{gap:4px}#steps button{font-size:12px}
+ #caption{font-size:14px}#stage text{font-size:18px}#stage .small{font-size:15px}
+ #code{font-size:clamp(11px,3.2vw,14px)}
+ #code span{padding-left:1.3em;text-indent:-.9em;padding-right:4px}
+ #code span:before{display:none}
+ .codebox .row{font-size:12px;padding:0 8px}
+ #title h2{font-size:30px}#title{gap:10px}
+ #meta{font-size:13px;gap:8px}
+ dialog{padding:4px}dialog #code{font-size:15px}
+ .actions{font-size:13px;gap:8px}
+}
 </style>
 <header>
  <div class="identity">
@@ -119,16 +187,27 @@ header .name{font-size:14px}header .identity:last-child{flex-shrink:0}
  <div aria-live="polite">
  <div id="title"><img id="logo" width="38" height="38" alt=""><h2></h2></div>
  <div id="meta"><span id="status"></span><span id="tech"></span></div>
- <h3 id="problem"></h3><p id="work"></p>
- <div class="codebox"><div class="row"><span id="file"></span><button class="expand">Expand ↗</button></div><pre id="code"></pre></div>
- <h3>Why it matters</h3><p id="impact"></p>
- <div class="actions"><a id="detail" href="#study">Example &amp; results ↓</a><a id="source"></a></div>
  </div>
+ <div id="screen">
+  <div class="codebox" aria-label="Animated code walkthrough" role="group">
+   <div class="row"><span id="file"></span><button class="expand">⛶ Expand</button><button class="close">Close ×</button></div>
+   <div id="stage"><svg viewBox="0 0 500 172" aria-hidden="true"></svg><p id="caption"></p></div>
+   <pre id="code"></pre>
+   <div id="controls">
+    <button id="toggle" aria-label="Pause"></button>
+    <div id="steps"><button>Before</button><button>Change</button><button>Result</button></div>
+    <button id="tour" aria-pressed="false">Play all</button>
+   </div>
+  </div>
+ </div>
+ <div class="actions"><a id="mapJump" href="#map">Arena map ↓</a><a id="detail" href="#study">Details &amp; tests ↓</a><a id="source"></a></div>
  </article>
 </main>
 <section id="study" aria-label="Engineering case study">
  <div>
-  <h3>Interactive example</h3><div class="subtitle" id="scenario"></div>
+  <h3 id="problem"></h3><p id="work"></p>
+  <h3>Why it matters</h3><p id="impact"></p>
+  <h3>Try it yourself</h3><div class="subtitle" id="scenario"></div>
   <p id="decision"></p><div id="flow"></div>
   <div id="demo"><label id="prompt"></label><output aria-live="polite"></output></div>
  </div>
@@ -146,7 +225,7 @@ header .name{font-size:14px}header .identity:last-child{flex-shrink:0}
  <div id="history"></div>
 </section>
 <footer><div class="stats" id="stats"></div><span id="fresh"></span></footer>
-<dialog aria-label="Source excerpt"><div class="row"><span id="fullpath"></span><button>Close ×</button></div><pre></pre></dialog>
+<dialog aria-label="Expanded code walkthrough"></dialog>
 <script>
 const entries = [
  ['Release Keep','go-fast-cdn','kevinanielsen/go-fast-cdn',null,'GoReleaser · CI/CD',
@@ -431,8 +510,8 @@ const tracker='https://github.com/developer-az/su26-ai301-contribution'
 const states={open:'Open',approved:'Open · Approved',merged:'Merged',closed:'Closed',verified:'Investigation completed',draft:'Draft',changes:'Changes requested'}
 entries[1].state='approved'
 function showCode(s){
- $('#file').textContent=s.file.split('/').pop()+' · excerpt'
- $('#fullpath').textContent=s.file
+ $('#file').textContent=s.file.split('/').pop()+(current===0?' · @isthatpratham':'')
+ $('#file').title=s.file
  $('#code').replaceChildren()
  for(const line of s.diff.split('\n')){
    const row=document.createElement('span')
@@ -447,11 +526,148 @@ function showCode(s){
    $('#code').append(row)
  }
 }
+const player=$('.codebox'),viewer=$('dialog')
 $('.expand').onclick=()=>{
- $('dialog pre').replaceChildren(...Array.from($('#code').children,row=>row.cloneNode(true)))
- $('dialog').showModal()
+ viewer.append(player)
+ viewer.showModal()
+ $('.close').focus()
 }
-$('dialog button').onclick=()=>$('dialog').close()
+$('.close').onclick=()=>viewer.close()
+viewer.onclose=()=>{
+ $('#screen').append(player)
+ $('.expand').focus({preventScroll:true})
+}
+// Each frame pairs a short explanation with the relevant lines of the submitted diff.
+const frames=[
+ [['The release used an old ZIP setting.',1],['In PR #237, isthatpratham changed format to formats.',2],['I checked all six ZIP files across three operating systems.',2]],
+ [['The archive still used the old builds key.',2],['I switched to ids for each of the six archives.',3],['Each ZIP keeps its original build target.',1,3,4]],
+ [['The slider stores 50. Its label says “Medium.”',5],['I checked for the accessible label first.',3],['The test can now check “Medium” and fall back to the number.',3,4,5]],
+ [['An invalid image name returned a server error.',1,2],['I kept valid image IDs and flagged malformed names.',3],['Docker can tell a bad name from a missing image.',4]],
+ [['Helix captures the output that normally draws GitUI.',1],['I check whether GitUI can write to the screen.',1,2],['GitUI uses the terminal directly when output is redirected.',2,4]],
+ [['Unsorted tick positions could leave gaps in the labels.',1],['I sorted a copy of the positions numerically.',2,3],['All five labels appear. The original list stays intact.',2,3,4]],
+ [['Two readers got the same link to the next page.',1],['I gave each reader a unique ID on first use.',2,3],['The test server can send each reader the right page.',5]],
+ [['The query stopped before it could read the JSON2 column.',1,2,3],['I added the empty struct type used during planning.',4],['The existing decoder can read the full column as binary JSON.',1,4]]
+]
+const accents=['#ffb56b','#c8e990','#74e2c8','#86caff','#c8adff','#ffadc0','#76dbff','#ffbd88']
+function scene(i,step){
+ const accent=accents[i],red='#ff998d',mint='#98e4b0',gold='#ffcf85'
+ const before=step===0,after=step===2
+ const text=(x,y,s,cls='')=>`<text x="${x}" y="${y}" class="${cls}">${s}</text>`
+ const box=(x,y,w,h,stroke=accent,fill='#112631')=>`<rect x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" rx="9" fill="${fill}" stroke="${stroke}" stroke-width="1.5"/>`
+ const dot=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`
+ const path=(d,c,w=2)=>`<path d="${d}" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round" fill="none"/>`
+ const wire=(d,c=accent)=>`<path class="wire" d="${d}" stroke="${c}" stroke-width="2" fill="none"/><circle class="packet" r="4" fill="${c}" style="offset-path:path('${d}')"/>`
+ const node=(x,y,w,label,color=accent)=>box(x,y,w,38,color)+text(x,y+6,label)
+ const appear=(svg,delay=0)=>`<g class="arrive" style="animation-delay:${delay}s">${svg}</g>`
+ let art=''
+ if(i===0||i===1){
+   const key=i===0?(before?'format':'formats'):(before?'builds':'ids')
+   art+=box(86,86,134,82,before?red:accent)+text(86,74,'archives','small')+text(86,105,key,'big')
+   const targets=i===0?['Linux × 3','macOS × 2','Windows × 1']:['linux-amd64','linux-arm64','linux-armv7']
+   targets.forEach((name,j)=>{
+     const y=34+j*52,c=before?red:accent
+     art+=wire(`M153 86 C210 86 193 ${y} 244 ${y}`,c)
+     art+=appear(box(357,y,226,42,c)+path(`M265 ${y-12}h15l7 7v17h-22z M275 ${y-11}v14`,gold)+text(370,y+6,name)+(after?path(`M437 ${y}l5 5 9-11`,mint,3):''),j*.12)
+   })
+ }else if(i===2){
+   art+=box(250,86,440,130)+text(125,57,'Volume')+path('M76 95 H422','#385363',10)
+   art+=`<clipPath id="rail"><rect x="71" y="89" width="191" height="12" rx="6"/></clipPath><g clip-path="url(#rail)"><g class="${before?'slide':''}">${path('M76 95 H250',accent,10)}</g></g><g class="${before?'slide':''}">${dot(250,95,14,accent)+dot(250,95,6,'#0d2330')}</g>`
+   art+=text(78,131,'Low','small')+text(420,131,'High','small')
+   art+=appear(node(250,49,125,before?'50':'Medium',before?red:mint)+path('M244 69l6 6 6-6',accent))
+   art+=text(250,132,['value','aria-valuetext','Label matched ✓'][step],'small')
+ }else if(i===3){
+   art+=node(80,86,132,'Image API')
+   const names=['Bad name','Missing','Valid ID'],codes=[before?'500':'400','404','Export']
+   names.forEach((n,j)=>{
+     const y=34+52*j,c=j===0?(before?red:gold):j===1?accent:mint
+     art+=wire(`M146 86 Q185 ${y} 221 ${y} H360`,c)
+     art+=appear(node(282,y,130,n,c)+node(410,y,96,codes[j],c),j*.16)
+   })
+ }else if(i===4){
+   art+=node(78,87,120,'GitUI')+wire('M138 87 Q180 42 211 42 H346',before?red:'#587382')
+   art+=node(255,42,110,'stdout',before?red:'#587382')+node(412,42,120,'Helix',before?red:'#587382')
+   if(!before)art+=wire('M138 87 Q180 125 211 125 H346',mint)
+   art+=node(255,125,110,'/dev/tty',before?'#587382':mint)+box(410,121,122,76,before?'#587382':mint)
+   art+=before?text(410,128,'Blank','small'):appear(path('M361 96h97 M385 97v51 M396 110h48 M396 122h32 M396 134h46',mint)+dot(372,110,4,gold)+dot(372,127,4,accent))
+ }else if(i===5){
+   art+=text(250,23,step===1?'0    25    50    75    100':'0    50    100    25    75','small')
+   for(let j=0;j<5;j++){
+     const y=148-j*26
+     art+=path(`M66 ${y}H432`,'#37505c',1)
+     art+=appear(text(38,y+5,j*25,'small')+text(461,y+5,before&&j%2?'?':j*25,'small'),j*.09)
+   }
+   const points=[[68,136],[155,96],[245,126],[340,65],[432,55]]
+   art+=wire('M68 136 L155 96 L245 126 L340 65 L432 55',gold)
+   points.forEach(([x,y],j)=>art+=appear(dot(x,y,6,accent),.1*j))
+ }else if(i===6){
+   for(let j=0;j<2;j++){
+     const y=46+j*80,c=j?gold:accent
+     art+=node(74,y,116,'Reader '+(j?'B':'A'),c)
+     art+=wire(`M132 ${y} C192 ${y} 178 ${before?86:y} 250 ${before?86:y} H365`,c)
+     if(!before)art+=appear(node(249,y,98,'ID '+(17+j),c)+node(424,y,122,after?(j?'B · page 2':'A · page 2'):'Next page',c),j*.18)
+   }
+   if(before)art+=node(251,86,126,'Same link',red)+node(416,86,121,'Page 2 ?',red)
+ }else{
+   art+=node(79,85,123,'JSON2')+wire('M141 85 H182')
+   art+=box(250,85,144,78,before?red:accent)+text(250,77,'Planner')+text(250,103,'Struct {}','small')
+   if(before)art+=path('M345 75l20 20m0-20-20 20',red,4)+text(430,91,'Rejected')
+   else art+=wire('M322 85 H370',mint)+appear(node(426,85,113,after?'JSON text':'Binary',mint))
+ }
+ $('#stage svg').innerHTML=`<defs><pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M11 9v4m-2-2h4" stroke="${accent}" opacity=".19"/></pattern></defs><rect width="500" height="172" fill="url(#grid)"/>${art}`
+}
+const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+let frame=0,elapsed=0,last=0,playing=false,tourLeft=0,request=0
+const duration=5000
+const steps=Array.from($('#steps').children)
+function displayFrame(n){
+ frame=n
+ elapsed=0
+ const [caption,...lines]=frames[current][n]
+ $('#caption').textContent=caption
+ player.style.setProperty('--accent',accents[current])
+ scene(current,n)
+ Array.from($('#code').children).forEach((line,i)=>line.classList.toggle('lit',lines.includes(i+1)))
+ steps.forEach((button,i)=>{
+   button.setAttribute('aria-current',i===n)
+   button.style.setProperty('--progress',i<n?1:0)
+ })
+}
+function tick(now){
+ elapsed+=Math.min(100,now-last)
+ last=now
+ steps[frame].style.setProperty('--progress',Math.min(1,elapsed/duration))
+ if(elapsed>=duration){
+   if(frame<2)displayFrame(frame+1)
+   else if(tourLeft>1){tourLeft--;select(current+1,true);return}
+   else{tourLeft=0;play(false);return}
+ }
+ request=requestAnimationFrame(tick)
+}
+function play(on){
+ cancelAnimationFrame(request)
+ playing=on
+ player.classList.toggle('paused',!playing)
+ const ended=elapsed>=duration
+ $('#toggle').textContent=playing?'Ⅱ':ended?'↻':'▶'
+ $('#toggle').setAttribute('aria-label',playing?'Pause':ended?'Replay':'Play')
+ $('#tour').setAttribute('aria-pressed',tourLeft>0)
+ $('#tour').textContent=tourLeft?'Stop tour':'Play all'
+ if(on){
+   last=performance.now()
+   request=requestAnimationFrame(tick)
+ }
+}
+$('#toggle').onclick=()=>{
+ if(elapsed>=duration)displayFrame(0)
+ play(!playing)
+}
+steps.forEach((button,i)=>button.onclick=()=>{displayFrame(i);play(false)})
+$('#tour').onclick=()=>{
+ tourLeft=tourLeft?0:entries.length
+ if(tourLeft)displayFrame(0)
+ play(tourLeft>0)
+}
+reduced.onchange=()=>{if(reduced.matches)play(false)}
 function study(e,s){
  for(const key of ['problem','scenario','decision','origin','result','limit'])$('#'+key).textContent=s[key]
  const owners=[117576939,117576939,49996085,27259197,200196069,15981345,6844498,103400677]
@@ -520,9 +736,13 @@ entries.forEach((e,i)=>{
  label.style.left=50+x/10+'%';label.style.top=50+y/10+'%'
  label.textContent=['Releases','CDN','jest-dom','Moby','GitUI','Charts','Azure','Greptime'][i]
  button.setAttribute('aria-label',`${e.land}: ${e.name}`)
- button.append(label);button.onclick=()=>select(i);$('#sectors').append(button)
+  button.append(label);button.onclick=()=>{
+    select(i)
+    if(matchMedia('(max-width:900px)').matches)$('article').scrollIntoView({behavior:reduced.matches?'instant':'smooth'})
+  };$('#sectors').append(button)
 })
-function select(i){
+function select(i,fromTour=false){
+ if(!fromTour)tourLeft=0
  current=(i+8)%8
  const e=entries[current]
  paint(current)
@@ -531,6 +751,9 @@ function select(i){
  $('h2').textContent=e.name
  for(const key of ['tech','work','impact','proof'])$('#'+key).textContent=e[key]
  study(e,studies[current])
+ player.dataset.project=`${e.name} · ${e.land}`
+ displayFrame(0)
+ play(fromTour||!reduced.matches)
  const url=new URL(location.href)
  url.searchParams.set('arena',current+1)
  url.hash=''
